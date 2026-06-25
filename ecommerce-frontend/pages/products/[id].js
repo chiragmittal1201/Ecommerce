@@ -44,6 +44,7 @@ import closeIcon from "public/images/e-commerce/details/close.svg";
 import preloaderImg from 'public/images/e-commerce/preloader.gif';
 import InstagramWidget from 'components/e-commerce/Instagram';
 import axios from "axios";
+import ProductService from "../../services/product.service";
 import close from "public/images/e-commerce/close.svg";
 import chevronRightIcon from "public/images/e-commerce/details/chevron-right.svg";
 import chevronLeftIcon from "public/images/e-commerce/details/chevron-left.svg";
@@ -608,8 +609,7 @@ const Id = ({ product: serverSideProduct, currentProductId }) => {
 };
 
 export async function getServerSideProps(context) {
-  const res = await axios.get(`/products/${context.query.id}`);
-  const product = res.data;
+  const product = await ProductService.getProductById(context.query.id);
 
   return {
     props: { product, currentProductId: context.query.id }, // will be passed to the page component as props

@@ -10,6 +10,7 @@ import InfoBlock from 'components/e-commerce/InfoBlock';
 import filter from "public/images/e-commerce/filter.svg";
 import relevant from "public/images/e-commerce/relevant.svg";
 import axios from "axios";
+import ProductService from "../../services/product.service";
 import { ToastContainer, toast } from "react-toastify";
 import Head from "next/head";
 import InstagramWidget from 'components/e-commerce/Instagram';
@@ -104,9 +105,9 @@ const Index = () => {
     window.addEventListener("resize", () => {
       setWidth(window.innerWidth);
     });
-    axios.get("/products").then((res) => {
-      setAllProducts(res.data.rows);
-      setProducts([...res.data.rows]);
+    ProductService.getProducts().then((data) => {
+      setAllProducts(data.products);
+      setProducts([...data.products]);
     });
   }, []);
 
@@ -189,11 +190,12 @@ const Index = () => {
       });
       categoriesString = categoriesList.join("|");
     }
-    axios
-      .get(`/products?categories=${categoriesString}&brand=${brandsString}`)
-      .then((res) => {
-        setProducts([...res.data.rows]);
-      });
+    // Temporarily disabled during migration
+    // axios
+    //   .get(`/products?categories=${categoriesString}&brand=${brandsString}`)
+    //   .then((res) => {
+    //     setProducts([...res.data.rows]);
+    //   });
   };
 
   return (

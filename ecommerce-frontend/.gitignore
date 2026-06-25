@@ -1,13 +1,6 @@
-node_modules/
+# dependencies
+/node_modules
+
+# next
 .next/
-dist/
-build/
-
-.env
-.env.local
-
-uploads/
-
-coverage/
-
-*.log
+.idea/

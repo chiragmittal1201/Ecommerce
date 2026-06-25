@@ -3,7 +3,7 @@ const hostApi =
     ? "http://localhost"
     : "https://flatlogic-ecommerce-backend.herokuapp.com";
 const portApi =
-  process.env.NODE_ENV === "development" ? "8000" : '';
+  process.env.NODE_ENV === "development" ? "8080" : '';
 const baseURLApi = `${hostApi}:${portApi}/api`;
 
 export default {

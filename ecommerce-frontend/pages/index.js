@@ -3,6 +3,7 @@ import { Container, Row, Col, Button, Modal } from "reactstrap";
 import s from "pages/index.module.scss";
 import Link from "next/link";
 import axios from "axios";
+import ProductService from "../services/product.service";
 import Carousel from "react-bootstrap/Carousel";
 import Head from "next/head";
 
@@ -731,8 +732,8 @@ What is Shabby Chic?
 };
 
 export async function getServerSideProps(context) {
-  const res = await axios.get("/products");
-  const products = res.data.rows;
+  const data = await ProductService.getProducts();
+  const products = data.products;
 
   return {
     props: { products }, // will be passed to the page component as props
