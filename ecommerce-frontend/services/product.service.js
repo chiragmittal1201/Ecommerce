@@ -66,6 +66,72 @@ const ProductService = {
     const res = await api.get(`/products/${id}`);
     const p = res.data.product || res.data; // backend might return { success: true, product: {...} } or just {...}
     return mapProduct(p);
+  },
+
+  getProductsByCategory: async (categoryId) => {
+    // Uses the existing backend query parameter filtering
+    const res = await api.get(`/products?categories=${categoryId}`);
+    const data = res.data;
+    
+    if (data && Array.isArray(data.products)) {
+      data.products = data.products.map(mapProduct);
+    } else if (data && !data.products) {
+      data.products = [];
+    }
+    return data;
+  },
+
+  searchProducts: async (searchTerm) => {
+    // Temporary fallback: fetches all products and filters locally.
+    // TODO: Implement a backend search endpoint (e.g., /products?search=...) for better performance
+    const res = await api.get('/products');
+    const data = res.data;
+    
+    if (data && Array.isArray(data.products)) {
+      let mapped = data.products.map(mapProduct);
+      if (searchTerm) {
+        const term = searchTerm.toLowerCase();
+        mapped = mapped.filter(p => 
+          p.title.toLowerCase().includes(term) || 
+          p.description.toLowerCase().includes(term)
+        );
+      }
+      data.products = mapped;
+    } else if (data && !data.products) {
+      data.products = [];
+    }
+    return data;
+  },
+
+  getFeaturedProducts: async () => {
+    // Temporary fallback: fetches all products and slices the first 4.
+    // TODO: Implement a dedicated backend endpoint for featured items (e.g., /products/featured)
+    const res = await api.get('/products');
+    const data = res.data;
+    
+    if (data && Array.isArray(data.products)) {
+      data.products = data.products.map(mapProduct).slice(0, 4);
+    } else if (data && !data.products) {
+      data.products = [];
+    }
+    return data;
+  },
+
+  getRelatedProducts: async (productId) => {
+    // Temporary fallback: fetches all products, removes the current one, and returns 4.
+    // TODO: Implement a dedicated backend endpoint for related items (e.g., /products/:id/related)
+    const res = await api.get('/products');
+    const data = res.data;
+    
+    if (data && Array.isArray(data.products)) {
+      data.products = data.products
+        .map(mapProduct)
+        .filter(p => p.id !== productId)
+        .slice(0, 4);
+    } else if (data && !data.products) {
+      data.products = [];
+    }
+    return data;
   }
 };
 

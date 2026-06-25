@@ -8,7 +8,10 @@ import {
   Container,
   Button,
   UncontrolledDropdown,
+  DropdownMenu,
+  DropdownToggle,
 } from "reactstrap";
+import { useAuth } from "../../../hooks/useAuth";
 import AnimateHeight from "react-animate-height";
 import ActiveLink from "components/admin/ActiveLink/ActiveLink";
 import Link from "next/link";
@@ -278,17 +281,49 @@ class Header extends React.Component {
                       </Button>
                     </a>
                   </Link>
-                  <Link href={"/login"}>
-                    <a>
-                      <Button className={`bg-transparent border-0 p-3`}>
-                        {this.props.router.pathname.includes("account") ? (
-                            <div className={s.headerLoginIconActive} />
+                  {this.props.currentUser ? (
+                    <UncontrolledDropdown nav inNavbar>
+                      <DropdownToggle nav className="p-0">
+                        <Button className={`bg-transparent border-0 p-3`}>
+                          {this.props.router.pathname.includes("account") ? (
+                              <div className={s.headerLoginIconActive} />
+                          ) : (
+                              <div className={s.headerLoginIcon} />
+                          )}
+                        </Button>
+                      </DropdownToggle>
+                      <DropdownMenu right>
+                        {this.props.currentUser.role === "admin" ? (
+                          <>
+                            <DropdownItem onClick={() => this.props.router.push('/admin/dashboard')}>Dashboard</DropdownItem>
+                            <DropdownItem onClick={() => this.props.router.push('/app/profile')}>My Profile</DropdownItem>
+                            <DropdownItem divider />
+                            <DropdownItem onClick={() => this.props.auth.logout()}>Logout</DropdownItem>
+                          </>
                         ) : (
-                            <div className={s.headerLoginIcon} />
+                          <>
+                            <DropdownItem onClick={() => this.props.router.push('/account')}>My Account</DropdownItem>
+                            <DropdownItem onClick={() => this.props.router.push('/account/orders')}>Orders</DropdownItem>
+                            <DropdownItem onClick={() => this.props.router.push('/wishlist')}>Wishlist</DropdownItem>
+                            <DropdownItem divider />
+                            <DropdownItem onClick={() => this.props.auth.logout()}>Logout</DropdownItem>
+                          </>
                         )}
-                      </Button>
-                    </a>
-                  </Link>
+                      </DropdownMenu>
+                    </UncontrolledDropdown>
+                  ) : (
+                    <Link href={"/login"}>
+                      <a>
+                        <Button className={`bg-transparent border-0 p-3`}>
+                          {this.props.router.pathname.includes("account") ? (
+                              <div className={s.headerLoginIconActive} />
+                          ) : (
+                              <div className={s.headerLoginIcon} />
+                          )}
+                        </Button>
+                      </a>
+                    </Link>
+                  )}
                 </>
               )}
               <Link href={"/cart"}>
@@ -327,11 +362,15 @@ function mapStateToProps(store) {
   return {
     sidebarOpened: store.navigation.sidebarOpened,
     sidebarStatic: store.navigation.sidebarStatic,
-    currentUser: store.auth.currentUser,
     navbarType: store.layout.navbarType,
     navbarColor: store.layout.navbarColor,
     products: store.products.list
   };
 }
 
-export default withRouter(connect(mapStateToProps)(Header));
+const ConnectedHeader = withRouter(connect(mapStateToProps)(Header));
+
+export default function HeaderWithAuth(props) {
+  const auth = useAuth();
+  return <ConnectedHeader {...props} auth={auth} currentUser={auth.currentUser} />;
+}

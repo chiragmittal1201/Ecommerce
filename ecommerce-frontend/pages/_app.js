@@ -5,7 +5,6 @@ import ReduxThunk from "redux-thunk";
 import axios from "axios";
 import createRootReducer from "redux/reducers";
 import config from "constants/config";
-import { doInit } from "redux/actions/auth";
 import Header from "components/e-commerce/Header";
 import Sidebar from "components/e-commerce/Sidebar";
 import Footer from "components/e-commerce/Footer";
@@ -14,6 +13,7 @@ import "styles/theme.scss";
 import { useRouter } from "next/router";
 import { Container } from "reactstrap";
 import BreadcrumbHistory from "components/admin/BreadcrumbHistory";
+import { AuthProvider } from "../contexts/AuthContext";
 
 axios.defaults.baseURL = config.baseURLApi;
 axios.defaults.headers.common["Content-Type"] = "application/json";
@@ -28,42 +28,42 @@ export const store = createStore(
   compose(applyMiddleware(ReduxThunk))
 );
 
-store.dispatch(doInit());
-
 function MyApp({ Component, pageProps, sidebarStatic }) {
   const router = useRouter();
   React.useEffect(() => {
     document.querySelector("body").scrollTo(0, 0);
   });
   return (
-    <Provider store={store}>
-      {router.pathname.includes("admin") ? (
-          <AdminLayout>
-              <Component {...pageProps} />
-          </AdminLayout>
-      ) : router.pathname.includes("login") || router.pathname.includes("register")? (
-        <Component {...pageProps} />
-      ) : router.pathname.includes("search") ? (
-          <>
-            <Header/>
-            <Component {...pageProps} />
-          </>
-      ) : (
-        <>
-          <Sidebar />
-          <Header />
-          {router.pathname === "/" ? null : (
-            <>
-              <Container>
-                <BreadcrumbHistory url={router.pathname}/>
-              </Container>
-            </>
-          )}
+    <AuthProvider>
+      <Provider store={store}>
+        {router.pathname.includes("admin") ? (
+            <AdminLayout>
+                <Component {...pageProps} />
+            </AdminLayout>
+        ) : router.pathname.includes("login") || router.pathname.includes("register")? (
           <Component {...pageProps} />
-          <Footer />
-        </>
-      )}
-    </Provider>
+        ) : router.pathname.includes("search") ? (
+            <>
+              <Header/>
+              <Component {...pageProps} />
+            </>
+        ) : (
+          <>
+            <Sidebar />
+            <Header />
+            {router.pathname === "/" ? null : (
+              <>
+                <Container>
+                  <BreadcrumbHistory url={router.pathname}/>
+                </Container>
+              </>
+            )}
+            <Component {...pageProps} />
+            <Footer />
+          </>
+        )}
+      </Provider>
+    </AuthProvider>
   );
 }
 
