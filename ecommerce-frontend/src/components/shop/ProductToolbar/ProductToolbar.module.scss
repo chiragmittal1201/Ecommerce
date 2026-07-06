@@ -1,0 +1,92 @@
+@use '../../../styles/variables' as *;
+
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  margin-bottom: var(--spacing-6);
+  padding: var(--spacing-4);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-border);
+}
+
+.mobileFilter {
+  display: block;
+  
+  @media (min-width: 992px) {
+    display: none;
+  }
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  
+  @media (min-width: 768px) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.searchBox {
+  flex: 1;
+  max-width: 400px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+}
+
+.sortBox {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.sortLabel {
+  display: none;
+  
+  @media (min-width: 768px) {
+    display: inline-block;
+  }
+}
+
+.viewToggle {
+  display: flex;
+  align-items: center;
+  background-color: var(--color-neutral-50);
+  border-radius: var(--radius-md);
+  padding: 2px;
+  border: 1px solid var(--color-border);
+}
+
+.toggleBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+
+  &:hover {
+    color: var(--color-text);
+  }
+
+  &.active {
+    background-color: var(--color-neutral-900);
+    color: var(--color-white);
+    box-shadow: var(--shadow-sm);
+  }
+}

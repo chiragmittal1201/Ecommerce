@@ -1,0 +1,10 @@
+@use '../../../../styles/variables.scss' as *;
+
+.section {
+  padding: var(--spacing-12) 0;
+  background-color: var(--color-background);
+  
+  @media (min-width: 768px) {
+    padding: var(--spacing-20) 0;
+  }
+}

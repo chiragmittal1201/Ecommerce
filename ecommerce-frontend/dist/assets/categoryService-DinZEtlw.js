@@ -1,0 +1,1 @@
+import{n as s}from"./index-B5bGpmZB.js";class t{async getCategories(){return await s.get("/categories")}async getSubcategories(){return await s.get("/subcategories")}async getSubcategoriesByCategory(e){return await s.get(`/subcategories/category/${e}`)}}const c=new t;export{c};

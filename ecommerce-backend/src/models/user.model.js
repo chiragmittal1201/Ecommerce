@@ -68,6 +68,9 @@ const userSchema = new Schema(
     resetPasswordExpires: {
       type: Date,
     },
+    avatar: {
+      type: String,
+    },
   },
   {
     timestamps: true,

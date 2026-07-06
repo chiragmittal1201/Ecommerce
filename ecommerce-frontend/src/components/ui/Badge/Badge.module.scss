@@ -1,0 +1,38 @@
+@use '../../../styles/variables' as *;
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px var(--spacing-2);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.variant-default {
+  background-color: var(--color-neutral-100);
+  color: var(--color-neutral-700);
+}
+
+.variant-primary {
+  background-color: var(--color-primary-50);
+  color: var(--color-primary-700);
+}
+
+.variant-success {
+  background-color: var(--color-success-50);
+  color: var(--color-success-700);
+}
+
+.variant-warning {
+  background-color: var(--color-warning-50);
+  color: var(--color-warning-700);
+}
+
+.variant-danger {
+  background-color: var(--color-danger-50);
+  color: var(--color-danger-700);
+}

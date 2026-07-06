@@ -1,0 +1,27 @@
+@use '../../../../styles/variables.scss' as *;
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  margin-bottom: var(--spacing-8);
+  
+  @media (min-width: 768px) {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: var(--spacing-10);
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  max-width: 600px;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+}

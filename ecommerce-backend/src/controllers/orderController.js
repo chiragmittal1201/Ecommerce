@@ -21,7 +21,21 @@ const createOrder = async (req, res, next) => {
   session.startTransaction();
 
   try {
-    const cart = await Cart.findOne({ user: req.user._id }).session(session);
+    const { shippingAddress, paymentMethod, deliveryMethod, notes } = req.body;
+
+    if (!shippingAddress || !shippingAddress.fullName || !shippingAddress.addressLine1 || !shippingAddress.city || !shippingAddress.state || !shippingAddress.postalCode) {
+      await session.abortTransaction();
+      session.endSession();
+      return res.status(400).json({ message: 'Valid shipping address is required' });
+    }
+
+    if (!paymentMethod) {
+      await session.abortTransaction();
+      session.endSession();
+      return res.status(400).json({ message: 'Payment method is required' });
+    }
+
+    const cart = await Cart.findOne({ user: req.user._id }).populate('items.product').session(session);
     if (!cart || !cart.items.length) {
       await session.abortTransaction();
       session.endSession();
@@ -33,17 +47,19 @@ const createOrder = async (req, res, next) => {
     let totalItems = 0;
 
     for (const cartItem of cart.items) {
-      if (!isValidObjectId(cartItem.product)) {
+      // populate returns the product document on `cartItem.product` if valid
+      const product = cartItem.product;
+      
+      if (!product || !isValidObjectId(product._id)) {
         await session.abortTransaction();
         session.endSession();
         return res.status(400).json({ message: 'Invalid product in cart' });
       }
 
-      const product = await Product.findOne({ _id: cartItem.product, isPublished: true }).session(session);
-      if (!product) {
+      if (!product.isPublished) {
         await session.abortTransaction();
         session.endSession();
-        return res.status(400).json({ message: `Product ${cartItem.product} is not available` });
+        return res.status(400).json({ message: `Product ${product.name} is not available` });
       }
 
       if (cartItem.quantity > product.stock) {
@@ -57,24 +73,64 @@ const createOrder = async (req, res, next) => {
       totalItems += cartItem.quantity;
 
       orderItems.push({
-        product: product._id,
-        name: product.name,
-        sku: product.sku,
+        productId: product._id,
+        productName: product.name,
+        slug: product.slug,
+        image: product.images && product.images.length > 0 ? product.images[0] : null,
         quantity: cartItem.quantity,
-        priceSnapshot: cartItem.priceSnapshot,
+        unitPrice: cartItem.priceSnapshot,
+        lineTotal: itemTotal,
+        selectedColor: cartItem.selectedColor || null,
+        selectedSize: cartItem.selectedSize || null,
       });
 
       product.stock -= cartItem.quantity;
       await product.save({ session });
     }
 
+    // Backend authoritative pricing calculation
+    const shipping = subtotal > 999 || subtotal === 0 ? 0 : 99;
+    const discount = 0;
+    const tax = 0;
+    const total = subtotal + shipping + tax - discount;
+
     const order = await Order.create(
       [
         {
-          user: req.user._id,
+          customer: {
+            userId: req.user._id,
+            name: req.user.name,
+            email: req.user.email,
+            phone: req.user.phone || 'N/A', // Assuming user has a phone field
+          },
+          shippingAddress: {
+            fullName: shippingAddress.fullName,
+            phone: shippingAddress.phone || shippingAddress.mobile || 'N/A',
+            addressLine1: shippingAddress.addressLine1,
+            addressLine2: shippingAddress.addressLine2 || '',
+            landmark: shippingAddress.landmark || '',
+            city: shippingAddress.city,
+            state: shippingAddress.state,
+            postalCode: shippingAddress.postalCode || shippingAddress.pincode,
+            country: shippingAddress.country || 'India',
+          },
+          payment: {
+            method: paymentMethod,
+            provider: null,
+            paymentStatus: 'Pending',
+          },
+          pricing: {
+            subtotal,
+            shipping,
+            tax,
+            discount,
+            total,
+          },
+          delivery: {
+            deliveryMethod: deliveryMethod || 'Standard',
+          },
+          notes: notes || '',
           items: orderItems,
-          subtotal,
-          totalItems,
           status: 'Pending',
         },
       ],

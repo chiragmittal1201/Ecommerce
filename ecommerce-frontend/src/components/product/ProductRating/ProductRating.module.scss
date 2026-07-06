@@ -1,0 +1,32 @@
+@use '../../../styles/variables' as *;
+
+.ratingContainer {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.stars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.starFilled {
+  color: var(--color-warning);
+}
+
+.starEmpty {
+  color: var(--color-neutral-300);
+}
+
+.halfStarContainer {
+  display: inline-flex;
+  color: var(--color-warning);
+}
+
+.reviewCount {
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}

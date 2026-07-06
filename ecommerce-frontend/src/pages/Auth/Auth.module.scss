@@ -1,0 +1,125 @@
+@use '../../styles/variables' as *;
+
+.header {
+  text-align: center;
+  margin-bottom: var(--spacing-8);
+  
+  h1 {
+    margin: 0 0 var(--spacing-2) 0;
+  }
+  
+  p {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.nameGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-4);
+  
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.forgotPasswordLink {
+  display: block;
+  text-align: right;
+  font-size: var(--font-size-sm);
+  color: var(--color-primary);
+  text-decoration: none;
+  font-weight: 500;
+  
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.submitBtn {
+  margin-top: var(--spacing-2);
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: var(--spacing-6) 0;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-sm);
+  
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid var(--color-border);
+  }
+  
+  &:not(:empty)::before {
+    margin-right: .5em;
+  }
+  
+  &:not(:empty)::after {
+    margin-left: .5em;
+  }
+}
+
+.googleIcon {
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+}
+
+.footer {
+  text-align: center;
+  margin-top: var(--spacing-8);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  
+  a {
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: 600;
+    
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// Password Requirements
+.passwordReqs {
+  background-color: var(--color-neutral-50);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-3) var(--spacing-4);
+  margin-top: -var(--spacing-2);
+  margin-bottom: var(--spacing-2);
+}
+
+.reqList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-2);
+  font-size: var(--font-size-xs);
+}
+
+.reqItem {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  color: var(--color-text-secondary);
+  
+  &.met {
+    color: var(--color-success);
+  }
+}

@@ -1,0 +1,82 @@
+@use '../../styles/variables' as *;
+
+.cartPage {
+  padding-top: var(--spacing-6);
+  padding-bottom: var(--spacing-16);
+}
+
+.emptyWrap {
+  padding: var(--spacing-16) 0;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-4);
+  margin-bottom: var(--spacing-8);
+  padding-bottom: var(--spacing-4);
+  border-bottom: 1px solid var(--color-border);
+  
+  h1 {
+    margin: 0;
+  }
+}
+
+.mainLayout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--spacing-10);
+}
+
+.itemsColumn {
+  display: flex;
+  flex-direction: column;
+}
+
+.itemsList {
+  display: flex;
+  flex-direction: column;
+}
+
+.cartActions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--spacing-8);
+  padding-top: var(--spacing-6);
+  border-top: 1px solid var(--color-border);
+}
+
+.summaryColumn {
+  position: relative;
+}
+
+.modalContent {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-4);
+  padding: var(--spacing-2) 0;
+  
+  p {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+}
+
+
+
+@media (max-width: 992px) {
+  .mainLayout {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-8);
+  }
+  
+  .cartActions {
+    flex-direction: column-reverse;
+    gap: var(--spacing-4);
+    
+    a, button {
+      width: 100%;
+    }
+  }
+}

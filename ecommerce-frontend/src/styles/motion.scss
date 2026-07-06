@@ -1,0 +1,72 @@
+@use 'variables' as *;
+
+/* Global Motion Utilities */
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Reusable Interactions */
+
+.hover-lift {
+  transition: transform var(--transition-normal);
+
+  &:hover:not(:disabled) {
+    transform: var(--hover-lift);
+  }
+
+  &:active:not(:disabled) {
+    transform: var(--active-press);
+  }
+}
+
+.image-zoom-container {
+  overflow: hidden;
+
+  img {
+    transition: transform var(--transition-slow);
+    will-change: transform;
+  }
+
+  &:hover img {
+    transform: scale(1.05);
+  }
+}
+
+.fade-in {
+  animation: fadeIn var(--duration-normal) var(--ease-out) forwards;
+}
+
+.fade-up {
+  animation: fadeUp var(--duration-normal) var(--ease-out) forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

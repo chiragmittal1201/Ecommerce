@@ -1,0 +1,55 @@
+@use '../../../../styles/variables' as *;
+
+.actionsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  margin-top: var(--spacing-6);
+}
+
+.topRow, .bottomRow {
+  display: flex;
+  gap: var(--spacing-3);
+  width: 100%;
+}
+
+.quantity {
+  flex-shrink: 0;
+  height: 48px; /* Match button lg height */
+}
+
+.addToCart, .buyNow, .wishlist {
+  flex: 1;
+}
+
+.trustSection {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-4);
+  margin-top: var(--spacing-4);
+  padding-top: var(--spacing-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.trustItem {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  
+  svg {
+    color: var(--color-text);
+  }
+}
+
+@media (max-width: 480px) {
+  .topRow, .bottomRow {
+    flex-direction: column;
+  }
+  
+  .quantity {
+    width: 100%;
+  }
+}

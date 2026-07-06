@@ -1,0 +1,78 @@
+@use '../../../../styles/variables' as *;
+
+.summaryContainer {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-6);
+  position: sticky;
+  top: var(--spacing-6);
+}
+
+.title {
+  margin: 0 0 var(--spacing-6) 0;
+  padding-bottom: var(--spacing-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.lineItems {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  margin-bottom: var(--spacing-6);
+}
+
+.lineItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.totalRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-4) 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: var(--spacing-6);
+  
+  .heading-md {
+    margin: 0;
+  }
+}
+
+.couponSection {
+  display: flex;
+  gap: var(--spacing-2);
+  margin-bottom: var(--spacing-6);
+}
+
+.couponInput {
+  flex: 1;
+  padding: 0 var(--spacing-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  outline: none;
+  transition: border-color var(--transition-base);
+  
+  &:focus {
+    border-color: var(--color-primary);
+  }
+}
+
+.applyBtn {
+  flex-shrink: 0;
+}
+
+.checkoutBtn {
+  width: 100%;
+  margin-bottom: var(--spacing-4);
+}
+
+.secureText {
+  text-align: center;
+  margin: 0;
+}

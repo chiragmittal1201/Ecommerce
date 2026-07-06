@@ -1,0 +1,126 @@
+@use '../../../../styles/variables' as *;
+
+.tabsContainer {
+  margin-top: var(--spacing-12);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--spacing-8);
+}
+
+.tabList {
+  display: flex;
+  gap: var(--spacing-6);
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: var(--spacing-6);
+  overflow-x: auto;
+  scrollbar-width: none;
+  
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.tabBtn {
+  background: none;
+  border: none;
+  padding: 0 0 var(--spacing-3) 0;
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  position: relative;
+  white-space: nowrap;
+  transition: color var(--transition-base);
+  
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background-color: var(--color-primary);
+    transform: scaleX(0);
+    transition: transform var(--transition-base);
+  }
+  
+  &:hover {
+    color: var(--color-text);
+  }
+  
+  &.active {
+    color: var(--color-text);
+    
+    &::after {
+      transform: scaleX(1);
+    }
+  }
+}
+
+.tabContent {
+  min-height: 200px;
+}
+
+.specsList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  
+  li {
+    display: flex;
+    padding: var(--spacing-3) 0;
+    border-bottom: 1px solid var(--color-border);
+    
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+}
+
+.specLabel {
+  width: 200px;
+  font-weight: 500;
+  color: var(--color-text);
+  flex-shrink: 0;
+}
+
+.specValue {
+  color: var(--color-text-secondary);
+}
+
+.reviewsPlaceholder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.reviewItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  padding-top: var(--spacing-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.reviewHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.reviewStars {
+  color: var(--color-warning); /* Gold/yellow for stars usually */
+  letter-spacing: 2px;
+}
+
+@media (max-width: 640px) {
+  .specsList li {
+    flex-direction: column;
+    gap: var(--spacing-1);
+  }
+  
+  .specLabel {
+    width: 100%;
+  }
+}

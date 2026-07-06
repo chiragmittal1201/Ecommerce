@@ -15,6 +15,8 @@ const errorHandler = (err, req, res, next) => {
     success: false,
     status: 'error',
     message: 'Internal server error',
+    originalError: err.message,
+    stack: err.stack
   });
 };
 

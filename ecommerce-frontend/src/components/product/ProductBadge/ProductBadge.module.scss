@@ -1,0 +1,43 @@
+@use '../../../styles/variables' as *;
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px var(--spacing-2);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.default {
+  background-color: var(--color-neutral-200);
+  color: var(--color-neutral-900);
+}
+
+.primary {
+  background-color: var(--color-primary);
+  color: var(--color-neutral-0);
+}
+
+.sale,
+.danger {
+  background-color: var(--color-danger);
+  color: var(--color-neutral-0);
+}
+
+.new,
+.success {
+  background-color: var(--color-success);
+  color: var(--color-neutral-0);
+}
+
+.limited,
+.warning {
+  background-color: var(--color-warning);
+  color: var(--color-neutral-0);
+}

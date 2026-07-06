@@ -1,0 +1,85 @@
+@use '../../../styles/variables' as *;
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-index-sticky);
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px; /* Mobile height */
+  
+  @media (min-width: 1024px) {
+    height: 80px; /* Desktop height */
+  }
+}
+
+.mobileNav {
+  display: flex;
+  align-items: center;
+  flex: 1;
+
+  @media (min-width: 1024px) {
+    display: none;
+  }
+}
+
+.menuTrigger {
+  margin-left: calc(var(--spacing-2) * -1);
+}
+
+.logoWrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  @media (min-width: 1024px) {
+    justify-content: flex-start;
+  }
+}
+
+.desktopNav {
+  display: none;
+
+  @media (min-width: 1024px) {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    padding: 0 var(--spacing-8);
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-2);
+  flex: 1;
+
+  @media (min-width: 1024px) {
+    flex: none;
+    gap: var(--spacing-3);
+  }
+}
+
+.wishlist {
+  display: none;
+  
+  @media (min-width: 768px) {
+    display: inline-flex;
+  }
+}
+
+.account {
+  display: none;
+  
+  @media (min-width: 768px) {
+    display: inline-flex;
+  }
+}

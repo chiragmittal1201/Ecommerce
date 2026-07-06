@@ -1,0 +1,163 @@
+@use '../../../styles/variables' as *;
+
+.banner {
+  position: relative;
+  width: 100%;
+  height: 190px; /* Mobile */
+  display: flex;
+  align-items: center;
+  background-color: var(--color-surface);
+  overflow: hidden;
+
+  @media (min-width: 768px) {
+    height: 240px; /* Tablet */
+  }
+
+  @media (min-width: 1024px) {
+    height: 300px; /* Desktop */
+  }
+}
+
+/* Alignment */
+.align-left {
+  .content {
+    align-items: flex-start;
+    text-align: left;
+    
+    p { margin: 0; }
+  }
+}
+
+.align-center {
+  .content {
+    align-items: center;
+    text-align: center;
+    
+    p { margin: 0 auto; }
+  }
+}
+
+.align-right {
+  .content {
+    align-items: flex-end;
+    text-align: right;
+    
+    p { margin: 0 0 0 auto; }
+  }
+}
+
+.background {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center; /* Overridden by inline style */
+  z-index: 0;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* Base Overlays - these can be customized based on textTheme below */
+.overlay-none { background-color: transparent; }
+.overlay-light { background-color: rgba(255, 255, 255, 0.35); }
+.overlay-medium { background-color: rgba(0, 0, 0, 0.45); }
+.overlay-heavy { background-color: rgba(0, 0, 0, 0.7); }
+
+.content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-4) var(--spacing-4);
+  gap: var(--spacing-3);
+  
+  @media (min-width: 768px) {
+    padding: var(--spacing-6);
+    gap: var(--spacing-4);
+  }
+}
+
+.title {
+  margin: 0;
+  font-size: 2rem; /* Slightly smaller than default heading-1 (2.5rem) */
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  
+  @media (min-width: 768px) {
+    font-size: 2.25rem;
+  }
+}
+
+.description {
+  margin: 0;
+  max-width: 600px;
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+}
+
+/* Themes */
+.theme-light {
+  .content {
+    color: var(--color-white);
+  }
+  
+  .title {
+    color: var(--color-white);
+  }
+  
+  .description {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  /* Make sure overlays for light text are dark */
+  .overlay-light { background-color: rgba(0, 0, 0, 0.25); }
+  .overlay-medium { background-color: rgba(0, 0, 0, 0.5); }
+  .overlay-heavy { background-color: rgba(0, 0, 0, 0.75); }
+
+  .breadcrumb {
+    --breadcrumb-color: rgba(255, 255, 255, 0.8);
+    --breadcrumb-hover: var(--color-white);
+    --breadcrumb-current: var(--color-white);
+    
+    :global(.item) { color: var(--breadcrumb-color); }
+    :global(a:hover) { color: var(--breadcrumb-hover); }
+    :global(.current) { color: var(--breadcrumb-current); }
+  }
+}
+
+.theme-dark {
+  .content {
+    color: var(--color-neutral-900);
+  }
+  
+  .title {
+    color: var(--color-neutral-900);
+  }
+  
+  .description {
+    color: var(--color-neutral-700);
+  }
+
+  /* Make sure overlays for dark text are light */
+  .overlay-light { background-color: rgba(255, 255, 255, 0.35); }
+  .overlay-medium { background-color: rgba(255, 255, 255, 0.6); }
+  .overlay-heavy { background-color: rgba(255, 255, 255, 0.85); }
+
+  .breadcrumb {
+    --breadcrumb-color: var(--color-neutral-600);
+    --breadcrumb-hover: var(--color-neutral-900);
+    --breadcrumb-current: var(--color-neutral-900);
+    
+    :global(.item) { color: var(--breadcrumb-color); }
+    :global(a:hover) { color: var(--breadcrumb-hover); }
+    :global(.current) { color: var(--breadcrumb-current); }
+  }
+}
+
+.breadcrumbWrapper {
+  margin: 0;
+}

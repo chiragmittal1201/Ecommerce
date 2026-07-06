@@ -1,0 +1,29 @@
+@use '../../../../styles/variables.scss' as *;
+
+.dots {
+  display: flex;
+  gap: var(--spacing-2);
+  align-items: center;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background-color: rgba(255, 255, 255, 0.4);
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  padding: 0;
+  
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.8);
+    transform: scale(1.2);
+  }
+  
+  &.active {
+    background-color: var(--color-white);
+    width: 24px;
+    border-radius: var(--radius-sm);
+  }
+}

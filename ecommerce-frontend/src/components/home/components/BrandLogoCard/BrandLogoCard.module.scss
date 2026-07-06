@@ -1,0 +1,29 @@
+@use '../../../../styles/variables.scss' as *;
+
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-6);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+  height: 100px;
+  
+  &:hover {
+    .logo {
+      filter: grayscale(0%);
+      opacity: 1;
+    }
+  }
+}
+
+.logo {
+  max-width: 120px;
+  max-height: 40px;
+  object-fit: contain;
+  filter: grayscale(100%);
+  opacity: 0.6;
+  transition: all var(--transition-normal);
+}

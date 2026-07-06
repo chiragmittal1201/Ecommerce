@@ -20,6 +20,14 @@ const CartItemSchema = new Schema(
       required: true,
       min: 0,
     },
+    selectedColor: {
+      type: String,
+      default: null,
+    },
+    selectedSize: {
+      type: String,
+      default: null,
+    },
   },
   { timestamps: true }
 );

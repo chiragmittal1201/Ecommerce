@@ -8,11 +8,16 @@ const loginValidation = [
 const signupValidation = [
   body('name').trim().notEmpty().withMessage('Name is required'),
   body('email').trim().isEmail().withMessage('Valid email is required'),
-  body('phone').trim().notEmpty().withMessage('Phone is required'),
+  body('phone')
+    .trim()
+    .notEmpty()
+    .withMessage('Phone is required')
+    .matches(/^[6-9]\d{9}$/)
+    .withMessage('Please provide a valid 10-digit Indian phone number starting with 6-9'),
   body('password')
     .trim()
-    .isLength({ min: 6 })
-    .withMessage('Password must be at least 6 characters long'),
+    .isLength({ min: 8 })
+    .withMessage('Password must be at least 8 characters long'),
 ];
 
 const forgotPasswordValidation = [
@@ -23,8 +28,16 @@ const resetPasswordValidation = [
   param('token').trim().notEmpty().withMessage('Reset token is required'),
   body('newPassword')
     .trim()
-    .isLength({ min: 6 })
-    .withMessage('New password must be at least 6 characters long'),
+    .isLength({ min: 8 })
+    .withMessage('New password must be at least 8 characters long'),
+];
+
+const changePasswordValidation = [
+  body('currentPassword').trim().notEmpty().withMessage('Current password is required'),
+  body('newPassword')
+    .trim()
+    .isLength({ min: 8 })
+    .withMessage('New password must be at least 8 characters long'),
 ];
 
 module.exports = {
@@ -32,4 +45,5 @@ module.exports = {
   signupValidation,
   forgotPasswordValidation,
   resetPasswordValidation,
+  changePasswordValidation,
 };

@@ -1,0 +1,21 @@
+@use '../../../styles/variables' as *;
+
+.wrapper {
+  position: fixed;
+  bottom: var(--spacing-8);
+  right: var(--spacing-6);
+  z-index: var(--z-index-sticky);
+}
+
+.button {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  padding: 0;
+  box-shadow: var(--shadow-lg);
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-xl);
+  }
+}

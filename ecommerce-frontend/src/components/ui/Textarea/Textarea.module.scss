@@ -1,0 +1,78 @@
+@use '../../../styles/variables' as *;
+
+.textareaWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  width: 100%;
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+.required {
+  color: var(--color-danger);
+}
+
+.textarea {
+  width: 100%;
+  padding: var(--spacing-2) var(--spacing-3);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-md);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+
+  &::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-border-hover);
+  }
+
+  &:focus:not(:disabled) {
+    border-color: var(--color-border-focus);
+    box-shadow: var(--shadow-outline);
+  }
+
+  &:disabled {
+    background-color: var(--color-neutral-100);
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+  }
+}
+
+.hasError {
+  .textarea {
+    border-color: var(--color-danger);
+    
+    &:focus {
+      box-shadow: var(--shadow-outline-danger);
+    }
+  }
+  
+  .label {
+    color: var(--color-danger);
+  }
+}
+
+.errorMessage {
+  font-size: var(--font-size-xs);
+  color: var(--color-danger);
+  margin-top: var(--spacing-1);
+}
+
+.helperText {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  margin-top: var(--spacing-1);
+}

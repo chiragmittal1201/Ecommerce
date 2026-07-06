@@ -1,0 +1,83 @@
+@use '../../../../styles/variables.scss' as *;
+@use '../../../../styles/mixins.scss' as *;
+
+.section {
+  padding: var(--spacing-12) 0;
+  background-color: var(--color-surface);
+  
+  @media (min-width: 768px) {
+    padding: var(--spacing-20) 0;
+  }
+}
+
+.controls {
+  display: flex;
+  gap: var(--spacing-2);
+}
+
+.controlBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-background);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  
+  &:hover {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    border-color: var(--color-primary);
+  }
+}
+
+.carouselWrapper {
+  position: relative;
+  width: 100%;
+  margin: 0 calc(var(--spacing-4) * -1);
+  padding: 0 var(--spacing-4);
+  
+  @media (min-width: 768px) {
+    margin: 0;
+    padding: 0;
+  }
+}
+
+.carousel {
+  display: flex;
+  gap: var(--spacing-4);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none; // Firefox
+  -ms-overflow-style: none;  // IE and Edge
+  padding-bottom: var(--spacing-8);
+  
+  &::-webkit-scrollbar {
+    display: none; // Chrome, Safari, Opera
+  }
+  
+  @media (min-width: 768px) {
+    gap: var(--spacing-6);
+  }
+}
+
+.slide {
+  flex: 0 0 85%;
+  scroll-snap-align: start;
+  
+  @media (min-width: 480px) {
+    flex: 0 0 calc(50% - (var(--spacing-4) / 2));
+  }
+  
+  @media (min-width: 768px) {
+    flex: 0 0 calc(33.333% - (var(--spacing-6) * 2 / 3));
+  }
+  
+  @media (min-width: 1024px) {
+    flex: 0 0 calc(25% - (var(--spacing-6) * 3 / 4));
+  }
+}

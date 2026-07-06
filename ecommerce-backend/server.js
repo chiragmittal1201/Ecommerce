@@ -1,5 +1,9 @@
 require('dotenv').config();
 
+if (!process.env.FRONTEND_URL) {
+  throw new Error("FRONTEND_URL environment variable is required.");
+}
+
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
@@ -16,6 +20,7 @@ const cartRoutes = require('./src/routes/cartRoutes');
 const orderRoutes = require('./src/routes/orderRoutes');
 const wishlistRoutes = require('./src/routes/wishlistRoutes');
 const reviewRoutes = require('./src/routes/reviewRoutes');
+const addressRoutes = require('./src/routes/addressRoutes');
 const { errorHandler } = require('./src/middlewares/errorHandler');
 
 const app = express();
@@ -29,7 +34,9 @@ const generalApiLimiter = rateLimit({
   message: { success: false, message: 'Too many requests, please try again later.' },
 });
 
-app.use(helmet());
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: "cross-origin" }
+}));
 app.use(generalApiLimiter);
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
@@ -46,6 +53,7 @@ app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/wishlist', wishlistRoutes);
 app.use('/api/reviews', reviewRoutes);
+app.use('/api/addresses', addressRoutes);
 
 app.use(errorHandler);
 

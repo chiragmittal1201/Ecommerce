@@ -1,0 +1,132 @@
+@use '../../../../styles/variables.scss' as *;
+
+.slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.imageContainer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+}
+
+.overlaynone {
+  background: transparent;
+}
+
+.overlaylight {
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.4) 0%,
+    rgba(0, 0, 0, 0.1) 40%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+.overlaymedium {
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.6) 0%,
+    rgba(0, 0, 0, 0.35) 40%,
+    rgba(0, 0, 0, 0.05) 100%
+  );
+}
+
+.overlayheavy {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.contentWrapper {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-6);
+  display: flex;
+  
+  @media (min-width: 768px) {
+    padding: 0 100px;
+  }
+}
+
+.alignleft .contentWrapper {
+  justify-content: flex-start;
+}
+
+.aligncenter .contentWrapper {
+  justify-content: center;
+  text-align: center;
+}
+
+.aligncenter .content {
+  align-items: center;
+}
+
+.alignright .contentWrapper {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.alignright .content {
+  align-items: flex-end;
+}
+
+.content {
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+
+.subtitle {
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  margin: 0;
+  font-weight: 600;
+}
+
+.title {
+  margin: 0;
+  line-height: 1.15;
+}
+
+.description {
+  margin: 0;
+  margin-bottom: var(--spacing-4);
+  line-height: 1.6;
+}
+
+.actions {
+  display: flex;
+  gap: var(--spacing-4);
+}
+
+/* Theme Modifiers */
+.themelight .subtitle { color: var(--color-primary); }
+.themelight .title { color: var(--color-white); }
+.themelight .description { color: rgba(255, 255, 255, 0.95); }
+
+.themedark .subtitle { color: var(--color-primary-700); }
+.themedark .title { color: var(--color-text); }
+.themedark .description { color: var(--color-text-secondary); }

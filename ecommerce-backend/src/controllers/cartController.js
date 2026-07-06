@@ -20,7 +20,7 @@ const recalculateCart = (cart) => {
 
 const getCart = async (req, res, next) => {
   try {
-    const cart = await Cart.findOne({ user: req.user._id }).populate('items.product', 'name price stock isPublished slug');
+    const cart = await Cart.findOne({ user: req.user._id }).populate('items.product', 'name price stock isPublished slug images');
 
     if (!cart) {
       return res.json({ success: true, cart: { items: [], subtotal: 0, itemCount: 0 } });
@@ -34,7 +34,7 @@ const getCart = async (req, res, next) => {
 
 const addToCart = async (req, res, next) => {
   try {
-    const { product: productId, quantity } = req.body;
+    const { product: productId, quantity, selectedColor, selectedSize } = req.body;
     const qty = Number(quantity) || 1;
 
     if (!productId || !isValidObjectId(productId)) {
@@ -56,7 +56,13 @@ const addToCart = async (req, res, next) => {
 
     const cart = await Cart.findOne({ user: req.user._id }) || new Cart({ user: req.user._id });
 
-    const existingItem = cart.items.find((item) => item.product.toString() === productId);
+    // Find existing item with the exact same variants
+    const existingItem = cart.items.find((item) => {
+      return item.product.toString() === productId && 
+             (item.selectedColor || null) === (selectedColor || null) && 
+             (item.selectedSize || null) === (selectedSize || null);
+    });
+
     const requestedQuantity = existingItem ? existingItem.quantity + qty : qty;
 
     if (requestedQuantity > product.stock) {
@@ -71,6 +77,8 @@ const addToCart = async (req, res, next) => {
         product: product._id,
         quantity: qty,
         priceSnapshot: product.price,
+        selectedColor: selectedColor || null,
+        selectedSize: selectedSize || null,
       });
     }
 

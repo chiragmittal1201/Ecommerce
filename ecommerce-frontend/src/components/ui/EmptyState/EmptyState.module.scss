@@ -1,0 +1,38 @@
+@use '../../../styles/variables' as *;
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--spacing-10) var(--spacing-6);
+  font-family: var(--font-family-base);
+  width: 100%;
+}
+
+.illustration {
+  color: var(--color-neutral-300);
+  margin-bottom: var(--spacing-5);
+  display: flex;
+  justify-content: center;
+}
+
+.title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  margin: 0 0 var(--spacing-2) 0;
+}
+
+.description {
+  font-size: var(--font-size-md);
+  color: var(--color-text-secondary);
+  max-width: 400px;
+  margin: 0 0 var(--spacing-6) 0;
+  line-height: var(--line-height-relaxed);
+}
+
+.actionWrapper {
+  margin-top: var(--spacing-2);
+}

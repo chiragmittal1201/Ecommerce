@@ -1,0 +1,9 @@
+@use '../../../styles/variables' as *;
+
+.trigger {
+  color: var(--color-text-secondary);
+  
+  &:hover {
+    color: var(--color-primary);
+  }
+}
