@@ -4,7 +4,7 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { addressService } from '../../../services/addressService';
 import styles from '../Checkout.module.scss';
 
-export const ShippingAddress = ({ value, onChange }) => {
+export const ShippingAddress = ({ value, onChange, saveToAddressBook, onSaveToAddressBookChange }) => {
   const { isAuthenticated } = useAuth();
   const [savedAddresses, setSavedAddresses] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -188,6 +188,22 @@ export const ShippingAddress = ({ value, onChange }) => {
             required 
           />
           
+          {/* ── Save to Address Book ── */}
+          <div className={styles.fullWidth} style={{ marginTop: 'var(--spacing-2)' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', cursor: 'pointer', userSelect: 'none' }}>
+              <input
+                type="checkbox"
+                id="saveToAddressBook"
+                checked={saveToAddressBook ?? true}
+                onChange={(e) => onSaveToAddressBookChange?.(e.target.checked)}
+                style={{ width: '16px', height: '16px', accentColor: 'var(--color-primary)', cursor: 'pointer', flexShrink: 0 }}
+              />
+              <span style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}>
+                Save this address to my Address Book
+              </span>
+            </label>
+          </div>
+
           <div className={styles.fullWidth}>
             <label className="body-sm" style={{ fontWeight: 500, display: 'block', marginBottom: '8px' }}>
               Address Type

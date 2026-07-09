@@ -1,0 +1,1 @@
+import{k as e}from"./index-BHExVwnG.js";class a{async getAddresses(){return await e.get("/addresses")}async getAddress(s){return await e.get(`/addresses/${s}`)}async createAddress(s){return await e.post("/addresses",s)}async updateAddress(s,r){return await e.put(`/addresses/${s}`,r)}async deleteAddress(s){return await e.delete(`/addresses/${s}`)}}const o=new a;export{o as a};

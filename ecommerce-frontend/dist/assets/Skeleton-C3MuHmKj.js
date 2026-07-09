@@ -1,0 +1,1 @@
+import{j as n}from"./index-BHExVwnG.js";import{s as a}from"./Loader.module-DUE2Iw8U.js";const i=({className:o="",width:s,height:t,borderRadius:e,...r})=>{const m={...s&&{width:s},...t&&{height:t},...e&&{borderRadius:e}};return n.jsx("div",{className:`${a.skeleton} ${o}`.trim(),style:m,"aria-hidden":"true",...r})};export{i as S};

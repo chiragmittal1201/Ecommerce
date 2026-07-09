@@ -45,7 +45,7 @@ const addToCart = async (req, res, next) => {
       return res.status(400).json({ message: 'Quantity must be at least 1' });
     }
 
-    const product = await Product.findOne({ _id: productId, isPublished: true });
+    const product = await Product.findOne({ _id: productId, isPublished: true, isDeleted: false });
     if (!product) {
       return res.status(400).json({ message: 'Product is not available for purchase' });
     }
@@ -115,7 +115,7 @@ const updateCartItem = async (req, res, next) => {
       return res.status(404).json({ message: 'Cart item not found' });
     }
 
-    const product = await Product.findOne({ _id: item.product, isPublished: true });
+    const product = await Product.findOne({ _id: item.product, isPublished: true, isDeleted: false });
     if (!product) {
       return res.status(400).json({ message: 'Product is no longer available' });
     }
@@ -154,7 +154,7 @@ const deleteCartItem = async (req, res, next) => {
       return res.status(404).json({ message: 'Cart item not found' });
     }
 
-    item.remove();
+    cart.items = cart.items.filter(i => i._id.toString() !== itemId.toString());
     recalculateCart(cart);
     await cart.save();
 

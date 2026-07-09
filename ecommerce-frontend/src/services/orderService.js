@@ -22,6 +22,22 @@ class OrderService {
     const order = response?.order ?? response;
     return transformOrder(order);
   }
+
+  // Admin Methods
+  async getOrders(params) {
+    const response = await api.get('/orders', { params });
+    const orders = response?.orders ?? [];
+    return {
+      orders: orders.map(transformOrder),
+      pagination: response?.pagination
+    };
+  }
+
+  async updateOrderStatus(id, status) {
+    const response = await api.put(`/orders/${id}/status`, { status });
+    const order = response?.order ?? response;
+    return transformOrder(order);
+  }
 }
 
 export const orderService = new OrderService();

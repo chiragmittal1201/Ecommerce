@@ -2,36 +2,32 @@ import React from 'react';
 import { Radio } from '../../../components/ui';
 import styles from '../Checkout.module.scss';
 
-export const DeliveryMethod = ({ value, onChange }) => {
+export const DeliveryMethod = ({ value, onChange, availableMethods = [] }) => {
   return (
     <div className={styles.section}>
       <h2>2. Delivery Method</h2>
       <div className={styles.radioGroup}>
-        <label className={`${styles.radioCard} ${value === 'Standard' ? styles.selected : ''}`}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Radio 
-              name="deliveryMethod" 
-              value="Standard" 
-              label={<span style={{ fontWeight: 500 }}>Standard Delivery</span>}
-              checked={value === 'Standard'} 
-              onChange={(e) => onChange(e.target.value)} 
-            />
-            <span className="body-sm color-text-secondary">3-5 Business Days</span>
-          </div>
-        </label>
-        
-        <label className={`${styles.radioCard} ${value === 'Express' ? styles.selected : ''}`}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Radio 
-              name="deliveryMethod" 
-              value="Express" 
-              label={<span style={{ fontWeight: 500 }}>Express Delivery</span>}
-              checked={value === 'Express'} 
-              onChange={(e) => onChange(e.target.value)} 
-            />
-            <span className="body-sm color-text-secondary">1-2 Business Days (Extra ₹99)</span>
-          </div>
-        </label>
+        {availableMethods.length === 0 ? (
+          <p className="text-gray-500 text-sm">No delivery methods available.</p>
+        ) : (
+          availableMethods.map((method) => (
+            <label key={method._id} className={`${styles.radioCard} ${value === method._id ? styles.selected : ''}`}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Radio 
+                  name="deliveryMethod" 
+                  value={method._id} 
+                  label={<span style={{ fontWeight: 500 }}>{method.name}</span>}
+                  checked={value === method._id} 
+                  onChange={(e) => onChange(e.target.value)} 
+                />
+                <span className="body-sm color-text-secondary">
+                  {method.estimatedDays?.min}-{method.estimatedDays?.max} Days
+                  {method.rate?.amount > 0 ? ` (₹${method.rate.amount})` : ' (Free)'}
+                </span>
+              </div>
+            </label>
+          ))
+        )}
       </div>
     </div>
   );

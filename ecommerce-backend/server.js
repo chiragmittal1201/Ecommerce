@@ -21,6 +21,9 @@ const orderRoutes = require('./src/routes/orderRoutes');
 const wishlistRoutes = require('./src/routes/wishlistRoutes');
 const reviewRoutes = require('./src/routes/reviewRoutes');
 const addressRoutes = require('./src/routes/addressRoutes');
+const paymentRoutes = require('./src/routes/paymentRoutes');
+const adminDeliveryRoutes = require('./src/routes/adminDeliveryRoutes');
+const deliveryRoutes = require('./src/routes/deliveryRoutes');
 const { errorHandler } = require('./src/middlewares/errorHandler');
 
 const app = express();
@@ -28,7 +31,7 @@ const PORT = process.env.PORT || 8000;
 
 const generalApiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 200,
+  max: 1000,
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, message: 'Too many requests, please try again later.' },
@@ -48,12 +51,15 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/subcategories', subcategoryRoutes);
 app.use('/api/products', productRoutes);
-app.use('/api/products', productImageRoutes);
+app.use('/api/admin/products', productImageRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/wishlist', wishlistRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/addresses', addressRoutes);
+app.use('/api/payments', paymentRoutes);
+app.use('/api/admin/delivery', adminDeliveryRoutes);
+app.use('/api/delivery', deliveryRoutes);
 
 app.use(errorHandler);
 

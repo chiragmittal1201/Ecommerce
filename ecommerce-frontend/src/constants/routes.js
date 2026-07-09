@@ -24,5 +24,21 @@ export const ROUTES = {
   CONTACT: "/contact",
   DESIGN_SYSTEM: "/design-system",
   PRODUCT_SHOWCASE: "/product-showcase",
+  
+  // Admin Routes
+  ADMIN: "/admin",
+  ADMIN_DASHBOARD: "/admin/dashboard",
+  ADMIN_PRODUCTS: "/admin/products",
+  ADMIN_PRODUCT_CREATE: "/admin/products/create",
+  ADMIN_PRODUCT_EDIT: (id) => `/admin/products/${id}/edit`,
+  ADMIN_CATEGORIES: "/admin/categories",
+  ADMIN_ORDERS: "/admin/orders",
+  ADMIN_CUSTOMERS: "/admin/customers",
+  ADMIN_COUPONS: "/admin/coupons",
+  ADMIN_BANNERS: "/admin/banners",
+  ADMIN_SETTINGS: "/admin/settings",
+  ADMIN_PAYMENT_SETTINGS: "/admin/payment-settings",
+  ADMIN_DELIVERY_SETTINGS: "/admin/delivery-settings",
+  
   NOT_FOUND: "*",
 };

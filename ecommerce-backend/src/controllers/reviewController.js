@@ -29,7 +29,7 @@ const createReview = async (req, res, next) => {
       return res.status(400).json({ message: 'Invalid product ID' });
     }
 
-    const product = await Product.findOne({ _id: productId, isPublished: true });
+    const product = await Product.findOne({ _id: productId, isPublished: true, isDeleted: false });
     if (!product) {
       return res.status(404).json({ message: 'Product not found or not published' });
     }
@@ -69,7 +69,7 @@ const getReviewsForProduct = async (req, res, next) => {
       return res.status(400).json({ message: 'Invalid product ID' });
     }
 
-    const product = await Product.findOne({ _id: productId, isPublished: true });
+    const product = await Product.findOne({ _id: productId, isPublished: true, isDeleted: false });
     if (!product) {
       return res.status(404).json({ message: 'Product not found or not published' });
     }

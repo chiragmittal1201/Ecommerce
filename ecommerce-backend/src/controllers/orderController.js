@@ -1,3 +1,4 @@
+
 const mongoose = require('mongoose');
 const Cart = require('../models/cart.model');
 const Order = require('../models/order.model');
@@ -49,7 +50,7 @@ const createOrder = async (req, res, next) => {
     for (const cartItem of cart.items) {
       // populate returns the product document on `cartItem.product` if valid
       const product = cartItem.product;
-      
+
       if (!product || !isValidObjectId(product._id)) {
         await session.abortTransaction();
         session.endSession();
@@ -83,13 +84,22 @@ const createOrder = async (req, res, next) => {
         selectedColor: cartItem.selectedColor || null,
         selectedSize: cartItem.selectedSize || null,
       });
-
-      product.stock -= cartItem.quantity;
-      await product.save({ session });
     }
 
     // Backend authoritative pricing calculation
-    const shipping = subtotal > 999 || subtotal === 0 ? 0 : 99;
+    const ShippingMethod = require('../models/shippingMethod.model');
+    const method = await ShippingMethod.findById(deliveryMethod);
+    let shipping = 0;
+
+    if (method && method.rate && method.rate.amount) {
+      if (!method.rate.isFreeAbove || subtotal < method.rate.isFreeAbove) {
+        shipping = method.rate.amount;
+      }
+    } else if (!method) {
+      // Fallback for old orders or missing method
+      shipping = subtotal > 999 || subtotal === 0 ? 0 : 99;
+    }
+
     const discount = 0;
     const tax = 0;
     const total = subtotal + shipping + tax - discount;
@@ -127,7 +137,8 @@ const createOrder = async (req, res, next) => {
             total,
           },
           delivery: {
-            deliveryMethod: deliveryMethod || 'Standard',
+            shippingMethodId: deliveryMethod, // In new architecture, this is the ShippingMethod ObjectId
+            status: 'pending'
           },
           notes: notes || '',
           items: orderItems,
@@ -136,11 +147,6 @@ const createOrder = async (req, res, next) => {
       ],
       { session }
     );
-
-    cart.items = [];
-    cart.subtotal = 0;
-    cart.itemCount = 0;
-    await cart.save({ session });
 
     await session.commitTransaction();
     session.endSession();
@@ -185,9 +191,62 @@ const getOrderById = async (req, res, next) => {
 
 const getOrders = async (req, res, next) => {
   try {
-    const orders = await Order.find().sort({ createdAt: -1 });
-    return res.json({ success: true, orders });
+    const { page = 1, limit = 20, search, status, startDate, endDate, sort } = req.query;
+
+    const query = {};
+
+    if (search) {
+      const searchRegex = new RegExp(search, 'i');
+      const orConditions = [
+        { 'customer.name': searchRegex },
+        { 'customer.email': searchRegex }
+      ];
+      if (isValidObjectId(search)) {
+        orConditions.push({ _id: search });
+      }
+      query.$or = orConditions;
+    }
+
+    if (status) {
+      query.status = status;
+    }
+
+    if (startDate || endDate) {
+      query.createdAt = {};
+      if (startDate) query.createdAt.$gte = new Date(startDate);
+      if (endDate) query.createdAt.$lte = new Date(endDate);
+    }
+
+    let sortOption = { createdAt: -1 }; // latest by default
+    if (sort === 'oldest') sortOption = { createdAt: 1 };
+    else if (sort === 'amount-high') sortOption = { 'pricing.total': -1 };
+    else if (sort === 'amount-low') sortOption = { 'pricing.total': 1 };
+
+    const pageNumber = Math.max(1, parseInt(page, 10));
+    const pageSize = Math.max(1, parseInt(limit, 10));
+    const skip = (pageNumber - 1) * pageSize;
+
+    const [orders, totalItems] = await Promise.all([
+      Order.find(query).sort(sortOption).skip(skip).limit(pageSize).lean(),
+      Order.countDocuments(query)
+    ]);
+
+    const totalPages = Math.ceil(totalItems / pageSize);
+
+    return res.json({
+      success: true,
+      orders,
+      pagination: {
+        page: pageNumber,
+        limit: pageSize,
+        totalItems,
+        totalPages,
+        hasNext: pageNumber < totalPages,
+        hasPrevious: pageNumber > 1
+      }
+    });
   } catch (error) {
+    console.error('getOrders Error:', error);
     return next(new AppError(500, 'Internal server error'));
   }
 };
@@ -205,21 +264,29 @@ const updateOrderStatus = async (req, res, next) => {
       return res.status(400).json({ message: 'Invalid order status' });
     }
 
-    const order = await Order.findById(id);
-    if (!order) {
+    // Use lean() to read the current status without triggering full schema validation
+    const existingOrder = await Order.findById(id).select('status').lean();
+    if (!existingOrder) {
       return res.status(404).json({ message: 'Order not found' });
     }
 
-    const allowed = STATUS_TRANSITIONS[order.status] || [];
+    const allowed = STATUS_TRANSITIONS[existingOrder.status] || [];
     if (!allowed.includes(status)) {
-      return res.status(400).json({ message: `Status change from ${order.status} to ${status} is not allowed` });
+      return res.status(400).json({ message: `Status change from ${existingOrder.status} to ${status} is not allowed` });
     }
 
-    order.status = status;
-    await order.save();
+    // Use findByIdAndUpdate to atomically set only the status field.
+    // This avoids triggering full-document Mongoose validation which would
+    // fail on legacy orders that lack required sub-document fields.
+    const updatedOrder = await Order.findByIdAndUpdate(
+      id,
+      { $set: { status } },
+      { new: true, runValidators: false }
+    );
 
-    return res.json({ success: true, order });
+    return res.json({ success: true, order: updatedOrder });
   } catch (error) {
+    console.error('updateOrderStatus Error:', error);
     return next(new AppError(500, 'Internal server error'));
   }
 };

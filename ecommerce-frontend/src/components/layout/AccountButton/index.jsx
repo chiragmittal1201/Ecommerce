@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, LogOut, Settings } from 'lucide-react';
+import { User, LogOut, Settings, Shield } from 'lucide-react';
 import { ROUTES } from '../../../constants/routes';
 import styles from './AccountButton.module.scss';
 import { Button } from '../../ui';
@@ -58,6 +58,14 @@ export const AccountButton = ({ className = '' }) => {
               <Settings size={16} />
               <span>Account Settings</span>
             </Link>
+            
+            {user?.role === 'admin' && (
+              <Link to={ROUTES.ADMIN} className={styles.menuItem} onClick={() => setIsOpen(false)}>
+                <Shield size={16} />
+                <span>Admin Panel</span>
+              </Link>
+            )}
+
             <button className={styles.menuItem} onClick={handleLogout}>
               <LogOut size={16} />
               <span>Logout</span>

@@ -7,7 +7,8 @@ import {
   MapPin, 
   User, 
   KeyRound, 
-  LogOut 
+  LogOut,
+  Shield
 } from 'lucide-react';
 import { Card } from '../../../components/ui';
 import { useAuth } from '../../../contexts/AuthContext';
@@ -15,7 +16,7 @@ import { ROUTES } from '../../../constants/routes';
 import styles from '../Account.module.scss';
 
 export const AccountSidebar = () => {
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
 
   const handleLogout = () => {
     logout();
@@ -46,6 +47,17 @@ export const AccountSidebar = () => {
             </NavLink>
           </li>
         ))}
+        {user?.role === 'admin' && (
+          <li>
+            <NavLink 
+              to={ROUTES.ADMIN}
+              className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`}
+            >
+              <Shield size={18} />
+              <span>Admin Panel</span>
+            </NavLink>
+          </li>
+        )}
         <li>
           <button className={styles.navItem} onClick={handleLogout}>
             <LogOut size={18} />

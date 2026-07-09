@@ -5,16 +5,35 @@ const buildUserFilter = require('../utils/userFilter');
 const authorizeRoles = require('../middlewares/roleMiddleware');
 const auth = require('../middlewares/authMiddleware');
 const User = require('../models/user.model');
+const { getDashboardMetrics, getCustomerDetails } = require('../controllers/adminController');
+const {
+  adminGetProducts,
+  adminGetProductById,
+  adminCreateProduct,
+  adminUpdateProduct,
+  adminTogglePublish,
+  adminDeleteProduct,
+} = require('../controllers/adminProductController');
+const { createProductValidation, updateProductValidation } = require('../validators/productValidators');
+const { validateRequest } = require('../middlewares/validationMiddleware');
+const { getPaymentSettings, updatePaymentSettings } = require('../controllers/adminPaymentController');
 
 const router = express.Router();
 
-router.get('/admin-dashboard', auth, authorizeRoles('admin'), async (req, res) => {
-  return res.json({
-    success: true,
-    message: 'Welcome Admin Dashboard',
-    user: req.user,
-  });
-});
+router.get('/admin-dashboard', auth, authorizeRoles('admin'), getDashboardMetrics);
+router.get('/customers/:id', auth, authorizeRoles('admin'), getCustomerDetails);
+
+// Product Management
+router.get('/products', auth, authorizeRoles('admin'), adminGetProducts);
+router.get('/products/:id', auth, authorizeRoles('admin'), adminGetProductById);
+router.post('/products', auth, authorizeRoles('admin'), createProductValidation, validateRequest, adminCreateProduct);
+router.put('/products/:id', auth, authorizeRoles('admin'), updateProductValidation, validateRequest, adminUpdateProduct);
+router.patch('/products/:id/publish', auth, authorizeRoles('admin'), adminTogglePublish);
+router.delete('/products/:id', auth, authorizeRoles('admin'), adminDeleteProduct);
+
+// Payment Settings
+router.get('/payment-settings', auth, authorizeRoles('admin'), getPaymentSettings);
+router.put('/payment-settings', auth, authorizeRoles('admin'), updatePaymentSettings);
 
 router.get('/all-users', auth, authorizeRoles('admin'), async (req, res, next) => {
   try {

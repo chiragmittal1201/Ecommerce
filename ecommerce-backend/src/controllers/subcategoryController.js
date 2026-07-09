@@ -145,7 +145,7 @@ const updateSubcategory = async (req, res, next) => {
       }
 
       if (categoryId.toString() !== subcategory.category.toString()) {
-        const existingProduct = await Product.findOne({ subcategory: subcategory._id, isPublished: true });
+        const existingProduct = await Product.findOne({ subcategory: subcategory._id, isPublished: true, isDeleted: false });
         if (existingProduct) {
           return res.status(400).json({ message: 'Cannot move subcategory with active products to a different category' });
         }
@@ -211,7 +211,7 @@ const deleteSubcategory = async (req, res, next) => {
       return res.status(404).json({ message: 'Subcategory not found' });
     }
 
-    const activeProduct = await Product.findOne({ subcategory: subcategory._id, isPublished: true });
+    const activeProduct = await Product.findOne({ subcategory: subcategory._id, isPublished: true, isDeleted: false });
     if (activeProduct) {
       return res.status(400).json({ message: 'Cannot deactivate subcategory with active products' });
     }
