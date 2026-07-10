@@ -84,7 +84,6 @@ export const Home = () => {
       transition={{ duration: 0.5 }}
     >
       <HeroCarousel slides={heroSlides} />
-      <CategorySection categories={categories} />
       
       {loading ? (
         <div style={{ padding: '4rem 0' }}>
@@ -94,6 +93,7 @@ export const Home = () => {
         </div>
       ) : (
         <>
+          <CategorySection categories={categories} />
           {displayFeatured.length > 0 && <FeaturedProducts products={displayFeatured} />}
           <PromoBanner banner={promoBanner} />
           {displayNewArrivals.length > 0 && <NewArrivals products={displayNewArrivals} />}

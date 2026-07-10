@@ -5,6 +5,7 @@ const authorizeRoles = require('../middlewares/roleMiddleware');
 const {
   uploadProductImage,
   deleteProductImage,
+  setPrimaryImage,
 } = require('../controllers/productImageController');
 
 const router = express.Router();
@@ -38,6 +39,7 @@ const uploadMiddleware = (req, res, next) => {
 };
 
 router.post('/:id/images', auth, authorizeRoles('admin'), uploadMiddleware, uploadProductImage);
+router.patch('/:id/images/:imageId/primary', auth, authorizeRoles('admin'), setPrimaryImage);
 router.delete('/:id/images/:imageId', auth, authorizeRoles('admin'), deleteProductImage);
 
 module.exports = router;

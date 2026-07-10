@@ -59,6 +59,16 @@ export const ImageManager = ({ product, onUpdate }) => {
     }
   };
 
+  const handleSetPrimary = async (image) => {
+    try {
+      await adminProductService.setPrimaryImage(product._id, image._id);
+      toast.success('Primary image updated');
+      if (onUpdate) onUpdate();
+    } catch (error) {
+      toast.error('Failed to update primary image');
+    }
+  };
+
   return (
     <div className={styles.container}>
       <div className={styles.header}>
@@ -89,10 +99,18 @@ export const ImageManager = ({ product, onUpdate }) => {
               <img src={getImageUrl(image.path)} alt={image.altText || product.name} />
               
               <div className={styles.overlay}>
-                {image.isPrimary && (
+                {image.isPrimary ? (
                   <span className={styles.primaryBadge}>
                     <Star size={12} fill="currentColor" /> Primary
                   </span>
+                ) : (
+                  <button
+                    type="button"
+                    className={styles.makePrimaryButton}
+                    onClick={() => handleSetPrimary(image)}
+                  >
+                    Make Primary
+                  </button>
                 )}
                 <button
                   type="button"

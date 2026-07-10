@@ -95,7 +95,37 @@ const deleteProductImage = async (req, res, next) => {
   }
 };
 
+const setPrimaryImage = async (req, res, next) => {
+  try {
+    const { id, imageId } = req.params;
+    if (!isValidObjectId(id) || !isValidObjectId(imageId)) {
+      return res.status(400).json({ message: 'Invalid ID' });
+    }
+
+    const product = await Product.findById(id);
+    if (!product) {
+      return res.status(404).json({ message: 'Product not found' });
+    }
+
+    const image = product.images.id(imageId);
+    if (!image) {
+      return res.status(404).json({ message: 'Image not found' });
+    }
+
+    product.images.forEach(img => {
+      img.isPrimary = img._id.toString() === imageId;
+    });
+
+    await product.save();
+
+    return res.json({ success: true, message: 'Primary image updated successfully' });
+  } catch (error) {
+    return next(new AppError(500, 'Internal server error'));
+  }
+};
+
 module.exports = {
   uploadProductImage,
   deleteProductImage,
+  setPrimaryImage,
 };

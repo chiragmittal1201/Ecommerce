@@ -87,6 +87,25 @@
   gap: 4px;
 }
 
+.makePrimaryButton {
+  background-color: var(--primary-main);
+  color: #fff;
+  border: none;
+  font-size: 0.625rem;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+
+  &:hover {
+    background-color: var(--primary-dark);
+  }
+}
+
 .deleteButton {
   background-color: var(--danger-main);
   color: #fff;

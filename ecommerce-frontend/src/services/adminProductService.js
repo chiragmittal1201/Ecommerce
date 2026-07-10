@@ -46,4 +46,9 @@ export const adminProductService = {
     const response = await api.delete(`/admin/products/${productId}/images/${imageId}`);
     return response;
   },
+
+  setPrimaryImage: async (productId, imageId) => {
+    const response = await api.patch(`/admin/products/${productId}/images/${imageId}/primary`);
+    return response;
+  },
 };

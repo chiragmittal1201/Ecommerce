@@ -17,6 +17,7 @@ export const ProductQuantity = ({
   min = 1,
   max = 99,
   onChange,
+  onRemove,
   disabled = false,
   className = '',
 }) => {
@@ -38,7 +39,13 @@ export const ProductQuantity = ({
     onChange?.(newVal);
   };
 
-  const handleDecrease = () => applyChange(quantity - 1);
+  const handleDecrease = () => {
+    if (quantity <= min && onRemove) {
+      onRemove();
+    } else {
+      applyChange(quantity - 1);
+    }
+  };
   const handleIncrease = () => applyChange(quantity + 1);
 
   const handleInputChange = (e) => {
@@ -52,7 +59,7 @@ export const ProductQuantity = ({
         type="button"
         className={styles.controlBtn}
         onClick={handleDecrease}
-        disabled={disabled || quantity <= min}
+        disabled={disabled || (quantity <= min && !onRemove)}
         aria-label="Decrease quantity"
       >
         <Minus size={16} />

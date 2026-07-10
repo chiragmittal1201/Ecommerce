@@ -5,7 +5,8 @@ import {
   PageHeader, 
   AdminCard, 
   StatCard, 
-  StatusBadge 
+  StatusBadge,
+  ConfirmModal
 } from '../../../components/admin/ui';
 import { Button, Select, EmptyState } from '../../../components/ui';
 import { Spinner } from '../../../components/ui/Loader/Spinner';
@@ -36,6 +37,7 @@ const DeliverySettings = () => {
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProvider, setEditingProvider] = useState(null);
+  const [providerToDelete, setProviderToDelete] = useState(null);
 
   useEffect(() => {
     fetchData();
@@ -85,15 +87,17 @@ const DeliverySettings = () => {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this provider?')) return;
+  const confirmDelete = async () => {
+    if (!providerToDelete) return;
     try {
-      const res = await adminDeliveryService.deleteProvider(id);
+      const res = await adminDeliveryService.deleteProvider(providerToDelete._id);
       if (res.success) {
         fetchData();
       }
     } catch (err) {
       alert('Failed to delete provider');
+    } finally {
+      setProviderToDelete(null);
     }
   };
 
@@ -229,7 +233,7 @@ const DeliverySettings = () => {
                       <Button variant="ghost" size="sm" onClick={() => { setEditingProvider(provider); setIsModalOpen(true); }}>
                         <Edit2 size={16} />
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => handleDelete(provider._id)} style={{ color: 'var(--danger-main)' }}>
+                      <Button variant="ghost" size="sm" onClick={() => setProviderToDelete(provider)} style={{ color: 'var(--danger-main)' }}>
                         <Trash2 size={16} />
                       </Button>
                     </div>
@@ -289,6 +293,15 @@ const DeliverySettings = () => {
           setError={(err) => alert(err)}
         />
       )}
+
+      <ConfirmModal
+        isOpen={!!providerToDelete}
+        onClose={() => setProviderToDelete(null)}
+        onConfirm={confirmDelete}
+        title="Delete Provider"
+        message={`Are you sure you want to delete this provider? This action cannot be undone.`}
+        confirmText="Delete"
+      />
     </AdminPage>
   );
 };

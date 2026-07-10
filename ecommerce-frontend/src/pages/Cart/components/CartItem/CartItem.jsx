@@ -100,6 +100,7 @@ export const CartItem = ({ item, updateQuantity, removeItem }) => {
               min={1}
               max={maxQty}
               onChange={handleQuantityChange}
+              onRemove={() => removeItem(cartItemId)}
             />
           </div>
 

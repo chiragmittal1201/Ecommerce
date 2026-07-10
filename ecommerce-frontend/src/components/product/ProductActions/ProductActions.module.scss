@@ -1,11 +1,10 @@
 @use '../../../styles/variables' as *;
 
 .actionsWrapper {
-  container-type: inline-size;
-  container-name: actions;
   display: flex;
   align-items: center;
-  gap: var(--spacing-2);
+  justify-content: center;
+  gap: 12px; /* 10-12px spacing */
   width: 100%;
 }
 
@@ -13,51 +12,26 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-2);
-  min-width: 36px;
-  height: 36px;
-  padding: 0 var(--spacing-3) !important;
-  flex: 1;
-  transition: transform var(--transition-normal), box-shadow var(--transition-normal), background-color var(--transition-fast), color var(--transition-fast);
-  font-size: var(--font-size-sm) !important;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  color: var(--primary-main, #f97316); /* Orange icon on normal state */
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  transition: all 0.2s ease-in-out;
+  padding: 0;
   
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-sm);
-  }
-}
-
-.wishlistBtn {
-  flex: 0 0 36px;
-  /* Square icon button on wide screens */
-  padding: 0 !important;
-}
-
-.quickViewBtn,
-.cartBtn {
-  flex: 1 1 auto;
-}
-
-.btnText {
-  display: inline;
-}
-
-/* Container query triggers when card width shrinks (e.g. 4, 5, 6 column layouts or small viewports) */
-@container actions (max-width: 250px) {
-  .btnText {
-    display: none;
+    background-color: var(--primary-main, #f97316);
+    color: #ffffff;
+    transform: scale(1.1); /* Slight scale animation on hover */
   }
 
-  .actionBtn {
-    flex: 1 1 0%;
-    /* Scale all buttons exactly equally */
-    min-width: 0;
-    padding: 0 !important;
-    gap: 0;
-  }
-
-  .wishlistBtn {
-    flex: 1 1 0%;
-    /* Wishlist becomes equal size too */
+  /* Wishlisted state */
+  &.wishlisted {
+    background-color: var(--primary-main, #f97316);
+    color: #ffffff;
   }
 }

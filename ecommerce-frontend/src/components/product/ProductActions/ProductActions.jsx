@@ -13,39 +13,36 @@ export const ProductActions = ({
   return (
     <div className={`${styles.actionsWrapper} ${className}`}>
       {onWishlist && (
-        <Button
-          variant={isWishlisted ? "primary" : "outline"}
-          size="sm"
-          className={`${styles.actionBtn} ${styles.wishlistBtn}`}
+        <button
+          type="button"
+          className={`${styles.actionBtn} ${styles.wishlistBtn} ${isWishlisted ? styles.wishlisted : ''}`}
           onClick={onWishlist}
           aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
         >
-          <Heart size={16} fill={isWishlisted ? "currentColor" : "none"} />
-        </Button>
+          <Heart size={20} fill={isWishlisted ? "currentColor" : "none"} />
+        </button>
       )}
 
       {onQuickView && (
-        <Button
-          variant="secondary"
-          size="sm"
+        <button
+          type="button"
           className={`${styles.actionBtn} ${styles.quickViewBtn}`}
           onClick={onQuickView}
+          aria-label="Quick View"
         >
-          <Eye size={16} />
-          <span className={styles.btnText}>Quick View</span>
-        </Button>
+          <Eye size={20} />
+        </button>
       )}
 
       {onAddToCart && (
-        <Button
-          variant="primary"
-          size="sm"
+        <button
+          type="button"
           className={`${styles.actionBtn} ${styles.cartBtn}`}
           onClick={onAddToCart}
+          aria-label="Add to Cart"
         >
-          <ShoppingCart size={16} />
-          <span className={styles.btnText}>Add to Cart</span>
-        </Button>
+          <ShoppingCart size={20} />
+        </button>
       )}
     </div>
   );
