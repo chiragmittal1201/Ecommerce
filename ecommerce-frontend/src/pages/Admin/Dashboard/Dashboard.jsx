@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  DollarSign, 
+  IndianRupee, 
   ShoppingCart, 
   Users, 
   Package, 
-  Layers 
+  Layers,
+  Mail
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { adminService } from '../../../services/adminService';
 import { formatCurrency } from '../../../utils/currency';
 import { 
@@ -21,6 +23,7 @@ import { Button, EmptyState } from '../../../components/ui';
 import styles from './Dashboard.module.scss';
 
 export const Dashboard = () => {
+  const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -79,11 +82,12 @@ export const Dashboard = () => {
 
   // StatCards Configuration
   const metrics = [
-    { title: "Total Revenue", value: formatCurrency(data.totalRevenue), icon: DollarSign },
+    { title: "Total Revenue", value: formatCurrency(data.totalRevenue), icon: IndianRupee },
     { title: "Total Orders", value: data.totalOrders, icon: ShoppingCart },
     { title: "Customers", value: data.totalCustomers, icon: Users },
     { title: "Products", value: data.totalProducts, icon: Package },
     { title: "Categories", value: data.totalCategories, icon: Layers },
+    { title: "Unread Messages", value: data.unreadContactMessages || 0, icon: Mail }
   ];
 
   // DataTable Columns Configurations
@@ -123,12 +127,17 @@ export const Dashboard = () => {
       {/* Top Metrics Grid */}
       <div className={styles.metricsGrid}>
         {metrics.map((metric, index) => (
-          <StatCard 
-            key={index}
-            title={metric.title}
-            value={metric.value}
-            icon={metric.icon}
-          />
+          <div 
+            key={index} 
+            onClick={() => metric.title === 'Unread Messages' ? navigate('/admin/contact-messages?status=Unread') : undefined}
+            style={{ cursor: metric.title === 'Unread Messages' ? 'pointer' : 'default' }}
+          >
+            <StatCard 
+              title={metric.title}
+              value={metric.value}
+              icon={metric.icon}
+            />
+          </div>
         ))}
       </div>
 

@@ -5,6 +5,11 @@ const AppError = require('../utils/AppError');
 
 const isValidObjectId = (id) => mongoose.Types.ObjectId.isValid(id);
 
+const CART_POPULATE_CONFIG = {
+  path: 'items.product',
+  select: 'name price stock isPublished slug images isDeleted'
+};
+
 const recalculateCart = (cart) => {
   let subtotal = 0;
   let itemCount = 0;
@@ -18,15 +23,42 @@ const recalculateCart = (cart) => {
   cart.itemCount = itemCount;
 };
 
+const cleanAndPopulateCart = async (cart) => {
+  await cart.populate(CART_POPULATE_CONFIG);
+
+  let itemsRemoved = 0;
+
+  cart.items = cart.items.filter(item => {
+    const product = item.product;
+    if (!product || product.isDeleted || !product.isPublished) {
+      itemsRemoved++;
+      return false;
+    }
+    return true;
+  });
+
+  let cartUpdated = false;
+  if (itemsRemoved > 0 || cart.isModified()) {
+    if (itemsRemoved > 0) {
+      recalculateCart(cart);
+    }
+    await cart.save();
+    cartUpdated = true;
+  }
+
+  return { cart, removedItems: itemsRemoved, cartUpdated };
+};
+
 const getCart = async (req, res, next) => {
   try {
-    const cart = await Cart.findOne({ user: req.user._id }).populate('items.product', 'name price stock isPublished slug images');
+    let cart = await Cart.findOne({ user: req.user._id });
 
     if (!cart) {
-      return res.json({ success: true, cart: { items: [], subtotal: 0, itemCount: 0 } });
+      return res.json({ success: true, cart: { items: [], subtotal: 0, itemCount: 0 }, removedItems: 0, cartUpdated: false });
     }
 
-    return res.json({ success: true, cart });
+    const result = await cleanAndPopulateCart(cart);
+    return res.json({ success: true, ...result });
   } catch (error) {
     return next(new AppError(500, 'Internal server error'));
   }
@@ -83,9 +115,9 @@ const addToCart = async (req, res, next) => {
     }
 
     recalculateCart(cart);
-    await cart.save();
+    const result = await cleanAndPopulateCart(cart);
 
-    return res.status(200).json({ success: true, cart });
+    return res.status(200).json({ success: true, ...result });
   } catch (error) {
     return next(new AppError(500, 'Internal server error'));
   }
@@ -128,9 +160,9 @@ const updateCartItem = async (req, res, next) => {
     item.priceSnapshot = product.price;
 
     recalculateCart(cart);
-    await cart.save();
+    const result = await cleanAndPopulateCart(cart);
 
-    return res.json({ success: true, cart });
+    return res.json({ success: true, ...result });
   } catch (error) {
     return next(new AppError(500, 'Internal server error'));
   }
@@ -156,9 +188,9 @@ const deleteCartItem = async (req, res, next) => {
 
     cart.items = cart.items.filter(i => i._id.toString() !== itemId.toString());
     recalculateCart(cart);
-    await cart.save();
+    const result = await cleanAndPopulateCart(cart);
 
-    return res.json({ success: true, cart });
+    return res.json({ success: true, ...result });
   } catch (error) {
     return next(new AppError(500, 'Internal server error'));
   }
@@ -168,7 +200,7 @@ const clearCart = async (req, res, next) => {
   try {
     const cart = await Cart.findOne({ user: req.user._id });
     if (!cart) {
-      return res.json({ success: true, cart: { items: [], subtotal: 0, itemCount: 0 } });
+      return res.json({ success: true, cart: { items: [], subtotal: 0, itemCount: 0 }, removedItems: 0, cartUpdated: false });
     }
 
     cart.items = [];
@@ -176,7 +208,7 @@ const clearCart = async (req, res, next) => {
     cart.itemCount = 0;
     await cart.save();
 
-    return res.json({ success: true, cart });
+    return res.json({ success: true, cart, removedItems: 0, cartUpdated: true });
   } catch (error) {
     return next(new AppError(500, 'Internal server error'));
   }

@@ -1,0 +1,49 @@
+@import '../../../styles/variables';
+@import '../../../styles/mixins';
+
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  margin-bottom: var(--spacing-6);
+
+  @media (min-width: 768px) {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+.searchBar {
+  position: relative;
+  flex: 1;
+  max-width: 400px;
+
+  .searchIcon {
+    position: absolute;
+    left: var(--spacing-4);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-secondary);
+    pointer-events: none;
+  }
+
+  .searchInput {
+    padding-left: 2.5rem;
+    width: 100%;
+  }
+}
+
+.filters {
+  display: flex;
+  gap: var(--spacing-3);
+  min-width: 200px;
+}
+
+.errorState {
+  padding: var(--spacing-10);
+  text-align: center;
+  color: var(--color-danger);
+  background-color: var(--color-danger-50);
+  border-radius: var(--radius-md);
+}

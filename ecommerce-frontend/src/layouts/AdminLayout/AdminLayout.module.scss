@@ -216,6 +216,32 @@
     }
   }
 
+  .viewStoreBtn {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    background: none;
+    border: none;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    font-weight: 500;
+    font-size: var(--font-size-sm);
+    padding: var(--spacing-2) var(--spacing-3);
+    border-radius: var(--radius-sm);
+    transition: all 0.2s ease;
+
+    &:hover {
+      color: var(--color-primary);
+      background-color: rgba(var(--color-primary), 0.05);
+    }
+
+    .viewStoreText {
+      @media (max-width: 640px) {
+        display: none;
+      }
+    }
+  }
+
   .logoutBtn {
     display: flex;
     align-items: center;

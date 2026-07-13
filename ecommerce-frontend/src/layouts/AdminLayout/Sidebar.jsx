@@ -22,7 +22,7 @@ const Sidebar = ({ navigation, isOpen, onClose }) => {
             <li key={item.route}>
               <NavLink 
                 to={item.route} 
-                end
+                end={item.route !== '/admin/products'}
                 className={({ isActive }) => `${styles.navLink} ${isActive ? styles.active : ''}`}
                 onClick={() => {
                   // Auto-close on mobile when a link is clicked

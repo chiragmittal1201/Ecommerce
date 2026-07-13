@@ -1,0 +1,21 @@
+{
+  "GET": {
+    "_id": "6a4e442d94fdee119e0fc112",
+    "name": "ravsu",
+    "slug": "ravsu",
+    "price": 100,
+    "stock": 20,
+    "images": [
+      {
+        "path": "/uploads/products/1783675818161-project.webp",
+        "altText": "",
+        "isPrimary": true,
+        "sortOrder": 0,
+        "_id": "6a50bbaaa78dffc54f30a2ee"
+      }
+    ],
+    "isPublished": true
+  },
+  "PUT": "6a4e442d94fdee119e0fc112",
+  "DELETE": "6a4e442d94fdee119e0fc112"
+}

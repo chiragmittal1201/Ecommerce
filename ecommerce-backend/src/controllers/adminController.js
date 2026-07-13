@@ -71,7 +71,7 @@ const getDashboardMetrics = async (req, res, next) => {
     const recentOrdersDb = await Order.find()
       .sort({ createdAt: -1 })
       .limit(5)
-      .populate('user', 'name')
+      .populate('customer.userId', 'name')
       .lean();
 
     const recentOrders = recentOrdersDb.map(o => ({
@@ -136,6 +136,10 @@ const getDashboardMetrics = async (req, res, next) => {
       });
       tempDate.setMonth(tempDate.getMonth() + 1);
     }
+    
+    // 6. Unread Contact Messages
+    const ContactMessage = require('../models/contactMessage.model');
+    const unreadContactMessages = await ContactMessage.countDocuments({ status: 'Unread', isDeleted: false });
 
     return res.json({
       success: true,
@@ -145,6 +149,7 @@ const getDashboardMetrics = async (req, res, next) => {
         totalCustomers,
         totalProducts,
         totalCategories,
+        unreadContactMessages,
         orderStatus,
         lowStockProducts: formattedLowStock,
         recentOrders,

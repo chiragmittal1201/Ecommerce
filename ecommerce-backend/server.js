@@ -24,6 +24,8 @@ const addressRoutes = require('./src/routes/addressRoutes');
 const paymentRoutes = require('./src/routes/paymentRoutes');
 const adminDeliveryRoutes = require('./src/routes/adminDeliveryRoutes');
 const deliveryRoutes = require('./src/routes/deliveryRoutes');
+const contactRoutes = require('./src/routes/contactRoutes');
+const adminContactRoutes = require('./src/routes/adminContactRoutes');
 const { errorHandler } = require('./src/middlewares/errorHandler');
 
 const app = express();
@@ -47,6 +49,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 app.use('/api/auth', authRoutes);
+app.use('/api/admin/contact-messages', adminContactRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/subcategories', subcategoryRoutes);
@@ -60,6 +63,9 @@ app.use('/api/addresses', addressRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/admin/delivery', adminDeliveryRoutes);
 app.use('/api/delivery', deliveryRoutes);
+app.use('/api/contact', contactRoutes);
+
+app.get('/api/ping', (req, res) => res.send('pong'));
 
 app.use(errorHandler);
 
@@ -77,3 +83,4 @@ mongoose
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
+

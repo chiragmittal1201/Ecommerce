@@ -288,8 +288,19 @@ export const ProductForm = ({
               <div className={styles.twoCol}>
                 <Input
                   type="number"
+                  min="0"
                   label="Stock"
                   {...register('stock', { min: 0 })}
+                  onKeyDown={(e) => {
+                    if (['-', '+', 'e', 'E', '.'].includes(e.key)) {
+                      e.preventDefault();
+                    }
+                  }}
+                  onInput={(e) => {
+                    if (e.target.value !== '' && Number(e.target.value) < 0) {
+                      e.target.value = 0;
+                    }
+                  }}
                   error={errors.stock?.message}
                 />
               </div>

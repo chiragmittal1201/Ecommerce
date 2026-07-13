@@ -36,6 +36,8 @@ export const ROUTES = {
   ADMIN_CUSTOMERS: "/admin/customers",
   ADMIN_COUPONS: "/admin/coupons",
   ADMIN_BANNERS: "/admin/banners",
+  ADMIN_CONTACT_MESSAGES: "/admin/contact-messages",
+  ADMIN_CONTACT_MESSAGE_DETAIL: (id) => `/admin/contact-messages/${id}`,
   ADMIN_SETTINGS: "/admin/settings",
   ADMIN_PAYMENT_SETTINGS: "/admin/payment-settings",
   ADMIN_DELIVERY_SETTINGS: "/admin/delivery-settings",

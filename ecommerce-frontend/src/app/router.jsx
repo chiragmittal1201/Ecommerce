@@ -87,6 +87,20 @@ const router = createBrowserRouter([
             element: <AdminPlaceholder title="Banners" description="Manage homepage banners and promotions." />
           },
           {
+            path: ROUTES.ADMIN_CONTACT_MESSAGES,
+            async lazy() {
+              const { ContactMessages } = await import('../pages/Admin/ContactMessages/ContactMessages.jsx');
+              return { Component: ContactMessages };
+            }
+          },
+          {
+            path: '/admin/contact-messages/:id',
+            async lazy() {
+              const { ContactMessageDetail } = await import('../pages/Admin/ContactMessages/ContactMessageDetail.jsx');
+              return { Component: ContactMessageDetail };
+            }
+          },
+          {
             path: ROUTES.ADMIN_SETTINGS,
             element: <AdminPlaceholder title="Settings" description="Configure global store settings." />
           },
@@ -219,8 +233,20 @@ const router = createBrowserRouter([
         ]
       },
       { path: ROUTES.BLOG, element: <h1>Blog Page</h1> },
-      { path: ROUTES.ABOUT, element: <h1>About Page</h1> },
-      { path: ROUTES.CONTACT, element: <h1>Contact Page</h1> }
+      { 
+        path: ROUTES.ABOUT, 
+        async lazy() {
+          const { About } = await import('../pages/About/About.jsx');
+          return { Component: About };
+        }
+      },
+      { 
+        path: ROUTES.CONTACT, 
+        async lazy() {
+          const { Contact } = await import('../pages/Contact/Contact.jsx');
+          return { Component: Contact };
+        }
+      }
     ]
   },
   {

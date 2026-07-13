@@ -1,6 +1,0 @@
-import{c as x,r as y,j as s}from"./index-BHExVwnG.js";import{P as m}from"./plus-iRc5CS1u.js";/**
- * @license lucide-react v1.22.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */const q=[["path",{d:"M5 12h14",key:"1ays0h"}]],N=x("minus",q),z="_quantityWrapper_h3ez4_138",B="_disabled_h3ez4_148",I="_controlBtn_h3ez4_153",P="_input_h3ez4_180",a={quantityWrapper:z,disabled:B,controlBtn:I,input:P},E=({initialValue:_=1,value:o,min:c=1,max:i=99,onChange:u,disabled:n=!1,className:h=""})=>{const r=o!==void 0,[e,p]=y.useState(r?o:_);y.useEffect(()=>{r&&p(o)},[o,r]);const l=t=>{t<c||t>i||n||(r||p(t),u==null||u(t))},b=()=>l(e-1),f=()=>l(e+1),j=t=>{const d=parseInt(t.target.value,10);isNaN(d)||l(d)};return s.jsxs("div",{className:`${a.quantityWrapper} ${n?a.disabled:""} ${h}`,children:[s.jsx("button",{type:"button",className:a.controlBtn,onClick:b,disabled:n||e<=c,"aria-label":"Decrease quantity",children:s.jsx(N,{size:16})}),s.jsx("input",{type:"number",className:a.input,value:e,onChange:j,disabled:n,min:c,max:i,"aria-label":"Quantity"}),s.jsx("button",{type:"button",className:a.controlBtn,onClick:f,disabled:n||e>=i,"aria-label":"Increase quantity",children:s.jsx(m,{size:16})})]})};export{E as P};

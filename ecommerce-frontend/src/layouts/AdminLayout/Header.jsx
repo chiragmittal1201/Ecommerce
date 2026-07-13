@@ -1,6 +1,6 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Menu, LogOut, User } from 'lucide-react';
+import { Menu, LogOut, User, Home } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { ROUTES } from '../../constants/routes';
 import styles from './AdminLayout.module.scss';
@@ -32,6 +32,15 @@ const Header = ({ onMenuClick }) => {
       </div>
       
       <div className={styles.headerRight}>
+        <button 
+          className={styles.viewStoreBtn} 
+          onClick={() => navigate(ROUTES.HOME)} 
+          title="View Store"
+        >
+          <Home size={20} />
+          <span className={styles.viewStoreText}>View Store</span>
+        </button>
+
         <div className={styles.userInfo}>
           <div className={styles.avatar}>
             <User size={18} />

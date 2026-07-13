@@ -1,1 +1,0 @@
-import{k as e}from"./index-BHExVwnG.js";const n={getDashboardMetrics:async()=>await e.get("/admin/admin-dashboard"),getProducts:async s=>await e.get("/products",{params:s}),getOrders:async s=>await e.get("/orders",{params:s}),getCustomers:async s=>await e.get("/admin/all-users",{params:s}),getCustomerDetails:async s=>await e.get(`/admin/customers/${s}`)};export{n as a};

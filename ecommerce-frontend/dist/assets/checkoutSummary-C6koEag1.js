@@ -1,1 +1,0 @@
-const e=(u=[],o=null)=>{const t=o??u.reduce((c,n)=>c+(n.price??n.priceSnapshot??0)*n.quantity,0),s=t>999||t===0?0:99,r=0,a=t+s-r;return{itemsCount:u.reduce((c,n)=>c+n.quantity,0),subtotal:t,shipping:s,discount:r,grandTotal:a}};export{e as c};

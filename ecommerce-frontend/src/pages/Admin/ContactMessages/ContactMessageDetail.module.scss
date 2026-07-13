@@ -1,0 +1,127 @@
+@import '../../../styles/variables';
+@import '../../../styles/mixins';
+
+.headerActions {
+  margin-bottom: var(--spacing-4);
+}
+
+.backBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  color: var(--color-text-secondary);
+  
+  &:hover {
+    color: var(--color-primary);
+  }
+}
+
+.actionButtons {
+  display: flex;
+  gap: var(--spacing-4);
+}
+
+.deleteBtn {
+  color: var(--color-danger);
+  border-color: var(--color-danger-200);
+  
+  &:hover {
+    background-color: var(--color-danger-50);
+    color: var(--color-danger);
+    border-color: var(--color-danger);
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-6);
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+
+.mainColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+
+.sideColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+}
+
+.messageContent {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  color: var(--color-text);
+  background-color: var(--color-background);
+  padding: var(--spacing-6);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.infoList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.infoItem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-3);
+
+  .infoIcon {
+    color: var(--color-text-secondary);
+    margin-top: 3px;
+  }
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .infoLabel {
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+    margin-bottom: 2px;
+  }
+
+  .infoValue {
+    font-weight: 500;
+    color: var(--color-text);
+    word-break: break-word;
+
+    a {
+      color: var(--color-primary);
+      text-decoration: none;
+      
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+.statusSection {
+  margin-top: var(--spacing-4);
+  padding-top: var(--spacing-4);
+  border-top: 1px solid var(--color-border);
+  
+  .infoLabel {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-2);
+  }
+}
+
+.error {
+  color: var(--color-danger);
+  padding: var(--spacing-10);
+  text-align: center;
+}

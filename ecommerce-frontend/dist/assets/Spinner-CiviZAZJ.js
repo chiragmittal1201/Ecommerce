@@ -1,1 +1,0 @@
-import{j as t,ak as a}from"./index-BHExVwnG.js";import{s as o}from"./Loader.module-DUE2Iw8U.js";const n=({size:s=24,className:r="",...e})=>t.jsx(a,{size:s,className:`${o.spinner} ${r}`.trim(),...e});export{n as S};

@@ -8,7 +8,8 @@ import {
   Image as ImageIcon, 
   Settings,
   CreditCard,
-  Truck
+  Truck,
+  Mail
 } from 'lucide-react';
 import { ROUTES } from './routes';
 
@@ -54,6 +55,12 @@ export const ADMIN_NAVIGATION = [
     icon: ImageIcon,
     route: ROUTES.ADMIN_BANNERS,
     permission: 'banners'
+  },
+  {
+    label: 'Contact Messages',
+    icon: Mail,
+    route: ROUTES.ADMIN_CONTACT_MESSAGES,
+    permission: 'settings' // or a new permission 'contact' if it exists, let's use 'settings' or 'customers'
   },
   {
     label: 'Settings',
