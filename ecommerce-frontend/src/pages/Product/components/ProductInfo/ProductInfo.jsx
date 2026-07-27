@@ -2,7 +2,34 @@ import React from 'react';
 import { ProductPrice, ProductRating } from '../../../../components/product';
 import styles from './ProductInfo.module.scss';
 
-export const ProductInfo = ({ product }) => {
+export const ProductInfo = ({
+  product,
+  selectedPrimary,
+  selectedSub
+}) => {
+  const displayPrice =
+    selectedSub?.price ??
+    selectedPrimary?.price ??
+    product.price;
+
+  const displayOriginalPrice =
+    selectedSub?.compareAtPrice ??
+    selectedPrimary?.compareAtPrice ??
+    product.originalPrice;
+
+  const displayAvailability =
+    selectedSub?.stock > 0
+      ? 'In Stock'
+      : selectedPrimary?.stock > 0
+        ? 'In Stock'
+        : product.availability;
+
+  const displaySku =
+    selectedSub?.sku ??
+    selectedPrimary?.sku ??
+    product.sku ??
+    product.id.toString().padStart(6, '0');
+
   return (
     <div className={styles.productInfo}>
       <div className={styles.header}>
@@ -15,17 +42,17 @@ export const ProductInfo = ({ product }) => {
           <ProductRating rating={product.rating} reviews={product.reviews} />
         </div>
         <span className={styles.divider}>|</span>
-        <span className="body-sm color-text-secondary">SKU: {product.id.toString().padStart(6, '0')}</span>
+        <span className="body-sm color-text-secondary">SKU: {displaySku}</span>
         <span className={styles.divider}>|</span>
-        <span className={`body-sm ${product.availability === 'In Stock' ? 'color-success' : 'color-error'}`}>
-          {product.availability}
+        <span className={`body-sm ${displayAvailability === 'In Stock' ? 'color-success' : 'color-error'}`}>
+          {displayAvailability}
         </span>
       </div>
 
       <div className={styles.priceWrap}>
-        <ProductPrice 
-          price={product.price} 
-          originalPrice={product.originalPrice} 
+        <ProductPrice
+          price={displayPrice}
+          originalPrice={displayOriginalPrice}
           className={styles.priceComponent}
         />
       </div>

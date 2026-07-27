@@ -22,6 +22,9 @@ const createOrder = async (req, res, next) => {
   session.startTransaction();
 
   try {
+    console.log("===== CREATE ORDER CALLED =====");
+    console.log("Time:", new Date().toISOString());
+    console.log("User:", req.user._id.toString());
     const { shippingAddress, paymentMethod, deliveryMethod, notes } = req.body;
 
     if (!shippingAddress || !shippingAddress.fullName || !shippingAddress.addressLine1 || !shippingAddress.city || !shippingAddress.state || !shippingAddress.postalCode) {
@@ -36,7 +39,10 @@ const createOrder = async (req, res, next) => {
       return res.status(400).json({ message: 'Payment method is required' });
     }
 
-    const cart = await Cart.findOne({ user: req.user._id }).populate('items.product').session(session);
+    const cart = await Cart.findOne({ user: req.user._id }).populate({
+      path: 'items.product',
+      select: 'name slug images skus stock salesCount isPublished'
+    }).session(session);
     if (!cart || !cart.items.length) {
       await session.abortTransaction();
       session.endSession();
@@ -47,9 +53,23 @@ const createOrder = async (req, res, next) => {
     let subtotal = 0;
     let totalItems = 0;
 
+    console.log("Cart items count:", cart.items.length);
+    console.log(
+      cart.items.map(item => ({
+        sku: item.sku,
+        qty: item.quantity
+      }))
+    );
     for (const cartItem of cart.items) {
+      console.log("Loop started for:", cartItem.sku);
       // populate returns the product document on `cartItem.product` if valid
-      const product = cartItem.product;
+      const product = await Product.findById(cartItem.product._id).session(session);
+
+      if (!product) {
+        await session.abortTransaction();
+        session.endSession();
+        return res.status(400).json({ message: "Product not found" });
+      }
 
       if (!product || !isValidObjectId(product._id)) {
         await session.abortTransaction();
@@ -63,7 +83,23 @@ const createOrder = async (req, res, next) => {
         return res.status(400).json({ message: `Product ${product.name} is not available` });
       }
 
-      if (cartItem.quantity > product.stock) {
+      // Resolve available stock from the matching SKU, falling back to product.stock
+      const targetSkuOrder = product.skus?.find(
+        s => s.sku === cartItem.sku
+      );
+
+      if (!targetSkuOrder) {
+        await session.abortTransaction();
+        session.endSession();
+
+        return res.status(400).json({
+          message: `SKU not found for ${product.name}`,
+        });
+      }
+
+      const availableStockOrder = targetSkuOrder.stock;
+
+      if (cartItem.quantity > availableStockOrder) {
         await session.abortTransaction();
         session.endSession();
         return res.status(400).json({ message: `Insufficient stock for product ${product.name}` });
@@ -77,13 +113,49 @@ const createOrder = async (req, res, next) => {
         productId: product._id,
         productName: product.name,
         slug: product.slug,
-        image: product.images && product.images.length > 0 ? product.images[0] : null,
+        image:
+          targetSkuOrder.images?.find(i => i.isPrimary)?.path ||
+          targetSkuOrder.images?.[0]?.path ||
+          product.images?.find(i => i.isPrimary)?.path ||
+          product.images?.[0]?.path ||
+          null,
+        sku: cartItem.sku,
         quantity: cartItem.quantity,
-        unitPrice: cartItem.priceSnapshot,
-        lineTotal: itemTotal,
-        selectedColor: cartItem.selectedColor || null,
-        selectedSize: cartItem.selectedSize || null,
+        unitPrice: targetSkuOrder.price,
+        lineTotal: targetSkuOrder.price * cartItem.quantity,
+        primaryVariantValue: targetSkuOrder.primaryValue || null,
+        subVariantValue: targetSkuOrder.subValue || null,
       });
+      console.log(
+        "Deducting",
+        cartItem.quantity,
+        "from",
+        targetSkuOrder.sku,
+        "Current stock:",
+        targetSkuOrder.stock
+      );
+
+      targetSkuOrder.stock -= cartItem.quantity;
+
+      product.stock = product.skus.reduce(
+        (total, sku) => total + sku.stock,
+        0
+      );
+
+      product.salesCount += cartItem.quantity;
+
+      console.log("Before save:", targetSkuOrder.sku, targetSkuOrder.stock);
+
+      await product.save({ session });
+
+      const verifyProduct = await Product.findById(product._id);
+
+      const savedSku = verifyProduct.skus.find(
+        s => s.sku === targetSkuOrder.sku
+      );
+
+      console.log("After save:", savedSku.sku, savedSku.stock);
+
     }
 
     // Backend authoritative pricing calculation
@@ -148,10 +220,19 @@ const createOrder = async (req, res, next) => {
       { session }
     );
 
+    cart.items = [];
+    cart.subtotal = 0;
+    cart.itemCount = 0;
+
+    await cart.save({ session });
+
     await session.commitTransaction();
     session.endSession();
 
-    return res.status(201).json({ success: true, order: order[0] });
+    return res.status(201).json({
+      success: true,
+      order: order[0]
+    });
   } catch (error) {
     console.log('ORDER ERROR:', error);
 
@@ -164,7 +245,13 @@ const createOrder = async (req, res, next) => {
 
 const getMyOrders = async (req, res, next) => {
   try {
-    const orders = await Order.find({ user: req.user._id }).sort({ createdAt: -1 });
+    const query = {
+      $or: [
+        { 'customer.userId': req.user._id },
+        { user: req.user._id }
+      ]
+    };
+    const orders = await Order.find(query).sort({ createdAt: -1 });
     return res.json({ success: true, orders });
   } catch (error) {
     return next(new AppError(500, 'Internal server error'));
@@ -178,7 +265,14 @@ const getOrderById = async (req, res, next) => {
       return res.status(400).json({ message: 'Invalid order ID' });
     }
 
-    const order = await Order.findOne({ _id: id, user: req.user._id });
+    const query = {
+      _id: id,
+      $or: [
+        { 'customer.userId': req.user._id },
+        { user: req.user._id }
+      ]
+    };
+    const order = await Order.findOne(query);
     if (!order) {
       return res.status(404).json({ message: 'Order not found' });
     }

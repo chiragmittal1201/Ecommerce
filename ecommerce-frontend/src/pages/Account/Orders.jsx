@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Package, AlertCircle } from 'lucide-react';
-import { Card, EmptyState, Button, Spinner } from '../../components/ui';
+import { Card, EmptyState, Button, Spinner, ConfirmModal } from '../../components/ui';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../constants/routes';
 import { orderService } from '../../services/orderService';
+import { reviewService } from '../../services/reviewService';
+import { ReviewFormModal } from '../../components/reviews';
+import { useAuth } from '../../contexts/AuthContext';
 import styles from './Account.module.scss';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
@@ -55,11 +58,12 @@ const StatusBadge = ({ status }) => {
 
 // ─── Order Card ──────────────────────────────────────────────────────────────
 
-const OrderCard = ({ order }) => {
+const OrderCard = ({ order, userReviews, onOpenReviewModal, onDeleteReviewModal }) => {
   const itemCount  = order.items?.length ?? 0;
   const orderId    = (order._id || order.id || '').slice(-8).toUpperCase();
   const dateStr    = formatDate(order.createdAt || order.date);
   const total      = formatCurrency(order.pricing?.total ?? order.subtotal);
+  const isDelivered = order.status === 'Delivered';
 
   return (
     <Card style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
@@ -161,6 +165,40 @@ const OrderCard = ({ order }) => {
                     {item.selectedColor && ` | Color: ${item.selectedColor}`}
                     {item.selectedSize && ` | Size: ${item.selectedSize}`}
                   </div>
+                  {isDelivered && (
+                    <div style={{ marginTop: '0.75rem' }}>
+                      {(() => {
+                        const existingReview = userReviews?.[item.productId || item.product?.id];
+                        return existingReview ? (
+                          <div style={{ display: 'flex', gap: '0.5rem' }}>
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              onClick={() => onOpenReviewModal(item.productId || item.product?.id, existingReview)}
+                            >
+                              Edit Review
+                            </Button>
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              style={{ color: 'var(--color-danger)', borderColor: 'var(--color-danger)' }}
+                              onClick={() => onDeleteReviewModal(existingReview._id, item.productId || item.product?.id)}
+                            >
+                              Delete Review
+                            </Button>
+                          </div>
+                        ) : (
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            onClick={() => onOpenReviewModal(item.productId || item.product?.id, null)}
+                          >
+                            Write Review
+                          </Button>
+                        );
+                      })()}
+                    </div>
+                  )}
                 </div>
               </li>
             ))}
@@ -182,6 +220,16 @@ export const Orders = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  
+  const { user } = useAuth();
+  const [userReviews, setUserReviews] = useState({});
+  
+  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [reviewingProductId, setReviewingProductId] = useState(null);
+  const [reviewInitialData, setReviewInitialData] = useState(null);
+  const [isSubmittingReview, setIsSubmittingReview] = useState(false);
+  
+  const [deleteModalState, setDeleteModalState] = useState({ isOpen: false, reviewId: null, productId: null });
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -189,6 +237,36 @@ export const Orders = () => {
         setLoading(true);
         const data = await orderService.getMyOrders();
         setOrders(data);
+        
+        // Fetch reviews for all delivered products
+        if (user) {
+          const deliveredProductIds = new Set();
+          data.forEach(order => {
+            if (order.status === 'Delivered' && order.items) {
+              order.items.forEach(item => {
+                const pid = item.productId || item.product?.id;
+                if (pid) deliveredProductIds.add(pid);
+              });
+            }
+          });
+          
+          const reviewMap = {};
+          await Promise.all(
+            Array.from(deliveredProductIds).map(async (pid) => {
+              try {
+                const res = await reviewService.getProductReviews(pid);
+                const reviews = res.reviews || [];
+                const userRev = reviews.find(r => r.user?._id === user._id || r.user === user._id);
+                if (userRev) {
+                  reviewMap[pid] = userRev;
+                }
+              } catch (e) {
+                // Ignore errors for individual product review fetches
+              }
+            })
+          );
+          setUserReviews(reviewMap);
+        }
       } catch (err) {
         setError(err.message || 'Failed to load orders. Please try again.');
       } finally {
@@ -197,7 +275,63 @@ export const Orders = () => {
     };
 
     fetchOrders();
-  }, []);
+  }, [user]);
+
+  const handleOpenReviewModal = (productId, existingReview) => {
+    setReviewingProductId(productId);
+    setReviewInitialData(existingReview);
+    setIsReviewModalOpen(true);
+  };
+
+  const handleCloseReviewModal = () => {
+    setIsReviewModalOpen(false);
+    setReviewingProductId(null);
+    setReviewInitialData(null);
+  };
+
+  const handleSubmitReview = async ({ rating, comment }) => {
+    try {
+      setIsSubmittingReview(true);
+      let updatedReview;
+      if (reviewInitialData) {
+        const res = await reviewService.updateReview(reviewInitialData._id, { rating, comment });
+        updatedReview = res.review;
+      } else {
+        const res = await reviewService.createReview(reviewingProductId, { rating, comment });
+        updatedReview = res.review;
+      }
+      
+      setUserReviews(prev => ({
+        ...prev,
+        [reviewingProductId]: updatedReview
+      }));
+      
+      handleCloseReviewModal();
+    } catch (error) {
+      throw error;
+    } finally {
+      setIsSubmittingReview(false);
+    }
+  };
+
+  const handleDeleteReviewModal = (reviewId, productId) => {
+    setDeleteModalState({ isOpen: true, reviewId, productId });
+  };
+
+  const executeDeleteReview = async () => {
+    const { reviewId, productId } = deleteModalState;
+    if (!reviewId) return;
+
+    await reviewService.deleteReview(reviewId);
+    
+    setUserReviews(prev => {
+      const next = { ...prev };
+      delete next[productId];
+      return next;
+    });
+    
+    setDeleteModalState({ isOpen: false, reviewId: null, productId: null });
+  };
 
   // ── Loading state ───────────────────────────────────────────
   if (loading) {
@@ -245,10 +379,34 @@ export const Orders = () => {
       ) : (
         <div className={styles.ordersList}>
           {orders.map((order) => (
-            <OrderCard key={order._id} order={order} />
+            <OrderCard 
+              key={order._id} 
+              order={order} 
+              userReviews={userReviews}
+              onOpenReviewModal={handleOpenReviewModal}
+              onDeleteReviewModal={handleDeleteReviewModal}
+            />
           ))}
         </div>
       )}
+      
+      <ReviewFormModal
+        isOpen={isReviewModalOpen}
+        onClose={handleCloseReviewModal}
+        onSubmit={handleSubmitReview}
+        initialData={reviewInitialData}
+        isLoading={isSubmittingReview}
+      />
+
+      <ConfirmModal
+        isOpen={deleteModalState.isOpen}
+        onClose={() => setDeleteModalState({ isOpen: false, reviewId: null, productId: null })}
+        onConfirm={executeDeleteReview}
+        title="Delete Review"
+        message="Are you sure you want to delete your review?&#10;&#10;This action cannot be undone."
+        confirmText="Delete Review"
+        isDanger={true}
+      />
     </div>
   );
 };

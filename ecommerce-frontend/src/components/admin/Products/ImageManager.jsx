@@ -7,12 +7,12 @@ import { toast } from 'react-toastify';
 import styles from './ImageManager.module.scss';
 import { getImageUrl } from '../../../utils/imageUtils';
 
-export const ImageManager = ({ product, onUpdate }) => {
+export const ImageManager = ({ product, variant = null, onUpdate }) => {
   const fileInputRef = useRef(null);
   const [isUploading, setIsUploading] = useState(false);
   const [imageToDelete, setImageToDelete] = useState(null);
 
-  const images = product?.images || [];
+  const images = variant ? (variant.images || []) : (product?.images || []);
 
   const handleUploadClick = () => {
     fileInputRef.current?.click();
@@ -28,7 +28,8 @@ export const ImageManager = ({ product, onUpdate }) => {
     for (const file of files) {
       try {
         await adminProductService.uploadImage(product._id, file, {
-          isPrimary: images.length === 0 && successCount === 0 // Make first image primary if none exist
+          isPrimary: images.length === 0 && successCount === 0,
+          variantId: variant ? variant._id : undefined
         });
         successCount++;
       } catch (error) {
@@ -49,7 +50,7 @@ export const ImageManager = ({ product, onUpdate }) => {
     if (!imageToDelete) return;
     
     try {
-      await adminProductService.deleteImage(product._id, imageToDelete._id);
+      await adminProductService.deleteImage(product._id, imageToDelete._id, variant ? variant._id : null);
       toast.success('Image deleted successfully');
       if (onUpdate) onUpdate();
     } catch (error) {
@@ -61,7 +62,7 @@ export const ImageManager = ({ product, onUpdate }) => {
 
   const handleSetPrimary = async (image) => {
     try {
-      await adminProductService.setPrimaryImage(product._id, image._id);
+      await adminProductService.setPrimaryImage(product._id, image._id, variant ? variant._id : null);
       toast.success('Primary image updated');
       if (onUpdate) onUpdate();
     } catch (error) {
@@ -72,7 +73,7 @@ export const ImageManager = ({ product, onUpdate }) => {
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <h3 className={styles.title}>Product Images</h3>
+        <h3 className={styles.title}>{variant ? `Images - ${variant.primaryValue}` : 'Product Images'}</h3>
         <input
           type="file"
           ref={fileInputRef}

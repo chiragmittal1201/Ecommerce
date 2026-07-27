@@ -37,18 +37,25 @@ export const adminProductService = {
     if (options.altText) formData.append('altText', options.altText);
     if (options.isPrimary !== undefined) formData.append('isPrimary', options.isPrimary);
     if (options.sortOrder !== undefined) formData.append('sortOrder', options.sortOrder);
+    if (options.variantId) formData.append('variantId', options.variantId);
 
     const response = await api.post(`/admin/products/${id}/images`, formData);
     return response;
   },
 
-  deleteImage: async (productId, imageId) => {
-    const response = await api.delete(`/admin/products/${productId}/images/${imageId}`);
+  deleteImage: async (productId, imageId, variantId = null) => {
+    const url = variantId 
+      ? `/admin/products/${productId}/images/${imageId}?variantId=${variantId}`
+      : `/admin/products/${productId}/images/${imageId}`;
+    const response = await api.delete(url);
     return response;
   },
 
-  setPrimaryImage: async (productId, imageId) => {
-    const response = await api.patch(`/admin/products/${productId}/images/${imageId}/primary`);
+  setPrimaryImage: async (productId, imageId, variantId = null) => {
+    const url = variantId 
+      ? `/admin/products/${productId}/images/${imageId}/primary?variantId=${variantId}`
+      : `/admin/products/${productId}/images/${imageId}/primary`;
+    const response = await api.patch(url);
     return response;
   },
 };

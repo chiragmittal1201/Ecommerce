@@ -16,10 +16,10 @@ const getFullImageUrl = (path) => {
 
 const extractAttributeValues = (attributes, keyToMatch) => {
   if (!Array.isArray(attributes)) return [];
-  
+
   const values = [];
   const lowerKey = keyToMatch.toLowerCase();
-  
+
   attributes.forEach(attr => {
     if (attr.key && attr.key.toLowerCase() === lowerKey && attr.value) {
       // Split by comma to handle multiple values in one string (e.g. "Red, Blue")
@@ -27,7 +27,7 @@ const extractAttributeValues = (attributes, keyToMatch) => {
       values.push(...parts);
     }
   });
-  
+
   // Return unique values
   return [...new Set(values)];
 };
@@ -35,32 +35,44 @@ const extractAttributeValues = (attributes, keyToMatch) => {
 // Format product to match frontend expectations
 export const transformProduct = (product) => {
   if (!product) return null;
-  
+
   const mappedImages = product.images?.map(img => getFullImageUrl(img.path)) || [];
   const primaryImage = product.images?.find(img => img.isPrimary)?.path || product.images?.[0]?.path;
-  
+
+  const mappedVariants = product.variants?.map(variant => ({
+    ...variant,
+    images: variant.images?.map(img => getFullImageUrl(img.path)) || [],
+  })) || [];
+
+  const mappedSkus = product.skus?.map(sku => ({
+    ...sku,
+    images: sku.images?.map(img => getFullImageUrl(img.path)) || [],
+  })) || [];
+
   return {
     ...product,
     id: product._id || product.id,
-    
+    skus: mappedSkus,
+
     // Core details
     name: product.name || '',
     category: product.category?.name || product.category || '',
     brand: product.brand || '', // Missing in backend, return empty string
-    
+
     // Pricing
     price: product.price || 0,
     originalPrice: product.compareAtPrice || null,
-    
+
     // Images
     images: mappedImages,
     image: getFullImageUrl(primaryImage),
-    
+
     // Meta / Ratings
     rating: product.averageRating || null,
     reviews: product.totalReviews || null,
-    
+
     // Variants / Stock (Backend uses generic key-value attributes)
+    variants: mappedVariants,
     availability: product.inventoryStatus || 'in-stock',
     colors: extractAttributeValues(product.attributes, 'Color'),
     sizes: extractAttributeValues(product.attributes, 'Size'),
@@ -96,8 +108,9 @@ export const transformCart = (cart) => {
       cartItemId: item._id,  // CartItem component uses cartItemId as key and action param
       // price alias — CartItem/ProductPrice reads item.price
       price: item.priceSnapshot ?? 0,
-      selectedColor: item.selectedColor,
-      selectedSize: item.selectedSize,
+      sku: item.sku,
+      primaryVariantValue: item.primaryVariantValue,
+      subVariantValue: item.subVariantValue,
       // product — safely transform even with partial projection from cart populate
       product: transformProduct(item.product),
     })),
@@ -107,25 +120,37 @@ export const transformCart = (cart) => {
 // Format order to match frontend expectations
 export const transformOrder = (order) => {
   if (!order) return null;
-  
+
   return {
     ...order,
     id: order._id,
     orderId: order._id, // Some UI might use orderId
     date: order.createdAt,
-    items: order.items?.map(item => ({
-      ...item,
-      id: item.productId,
-      // Construct a synthetic product from the snapshot so historical rendering works
-      // even if the original product is deleted.
-      product: {
+    items: order.items?.map(item => {
+      const parseImage = (img) => {
+        if (!img) return null;
+        if (typeof img === 'string') {
+          const match = img.match(/path:\s*'([^']+)'/);
+          if (match) return getFullImageUrl(match[1]);
+          return getFullImageUrl(img);
+        }
+        return getFullImageUrl(img.path || img);
+      };
+
+      return {
+        ...item,
         id: item.productId,
-        name: item.productName,
-        slug: item.slug,
-        image: item.image ? getFullImageUrl(item.image) : null,
-        price: item.unitPrice,
-      }
-    })) || []
+        // Construct a synthetic product from the snapshot so historical rendering works
+        // even if the original product is deleted.
+        product: {
+          id: item.productId,
+          name: item.productName,
+          slug: item.slug,
+          image: parseImage(item.image),
+          price: item.unitPrice,
+        }
+      };
+    }) || []
   };
 };
 

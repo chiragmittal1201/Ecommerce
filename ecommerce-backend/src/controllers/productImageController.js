@@ -51,11 +51,20 @@ const uploadProductImage = async (req, res, next) => {
       sortOrder: req.body.sortOrder ? Number(req.body.sortOrder) : 0,
     };
 
-    if (imageRecord.isPrimary) {
-      product.images = product.images.map((img) => ({ ...img.toObject(), isPrimary: false }));
+    const variantId = req.body.variantId;
+    let targetImagesList = product.images;
+
+    if (variantId && product.hasVariants) {
+      const variant = product.variants.id(variantId);
+      if (!variant) return res.status(404).json({ message: 'Variant not found' });
+      targetImagesList = variant.images;
     }
 
-    product.images.push(imageRecord);
+    if (imageRecord.isPrimary) {
+      targetImagesList.forEach(img => { img.isPrimary = false; });
+    }
+
+    targetImagesList.push(imageRecord);
     await product.save();
 
     return res.status(201).json({ success: true, image: imageRecord });
@@ -76,7 +85,16 @@ const deleteProductImage = async (req, res, next) => {
       return res.status(404).json({ message: 'Product not found' });
     }
 
-    const image = product.images.id(imageId);
+    const variantId = req.query.variantId;
+    let targetImagesList = product.images;
+
+    if (variantId && product.hasVariants) {
+      const variant = product.variants.id(variantId);
+      if (!variant) return res.status(404).json({ message: 'Variant not found' });
+      targetImagesList = variant.images;
+    }
+
+    const image = targetImagesList.id(imageId);
     if (!image) {
       return res.status(404).json({ message: 'Image not found' });
     }
@@ -107,12 +125,21 @@ const setPrimaryImage = async (req, res, next) => {
       return res.status(404).json({ message: 'Product not found' });
     }
 
-    const image = product.images.id(imageId);
+    const variantId = req.query.variantId;
+    let targetImagesList = product.images;
+
+    if (variantId && product.hasVariants) {
+      const variant = product.variants.id(variantId);
+      if (!variant) return res.status(404).json({ message: 'Variant not found' });
+      targetImagesList = variant.images;
+    }
+
+    const image = targetImagesList.id(imageId);
     if (!image) {
       return res.status(404).json({ message: 'Image not found' });
     }
 
-    product.images.forEach(img => {
+    targetImagesList.forEach(img => {
       img.isPrimary = img._id.toString() === imageId;
     });
 

@@ -46,4 +46,4 @@ Thumbs.db
 # ==========================
 # VS Code
 # ==========================
-.vscode/settings.json
+.vscode/settings.jsongit ls-files | findstr ".env"

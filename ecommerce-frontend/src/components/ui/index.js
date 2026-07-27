@@ -18,3 +18,4 @@ export * from './Modal';
 export * from './Image';
 export * from './Toast';
 export * from './OtpInput';
+export * from './Modal/ConfirmModal';

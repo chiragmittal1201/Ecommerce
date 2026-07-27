@@ -38,11 +38,17 @@ const OrderItemSchema = new Schema(
       required: true,
       min: 0,
     },
-    selectedColor: {
+    sku: {
+      type: String,
+      required: true,
+      trim: true,
+      uppercase: true,
+    },
+    primaryVariantValue: {
       type: String,
       default: null,
     },
-    selectedSize: {
+    subVariantValue: {
       type: String,
       default: null,
     },
@@ -75,16 +81,16 @@ const OrderSchema = new Schema(
       country: { type: String, default: 'India' },
     },
     payment: {
-      method: { 
-        type: String, 
-        enum: ['COD', 'Card', 'UPI', 'Wallet', 'Net Banking'], 
-        required: true 
+      method: {
+        type: String,
+        enum: ['COD', 'Card', 'UPI', 'Wallet', 'Net Banking'],
+        required: true
       },
       provider: { type: String, default: null },
-      paymentStatus: { 
-        type: String, 
-        enum: ['Pending', 'Paid', 'Failed', 'Refunded'], 
-        default: 'Pending' 
+      paymentStatus: {
+        type: String,
+        enum: ['Pending', 'Paid', 'Failed', 'Refunded'],
+        default: 'Pending'
       },
       transactionId: { type: String, default: null },
       gatewayOrderId: { type: String, default: null },

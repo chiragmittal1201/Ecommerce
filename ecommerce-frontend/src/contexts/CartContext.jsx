@@ -65,7 +65,7 @@ export const CartProvider = ({ children }) => {
   const { user, isAuthenticated } = useAuth();
 
   // cartItems is always the source-of-truth array rendered in UI
-  const [cartItems, setCartItems]     = useState([]);
+  const [cartItems, setCartItems] = useState([]);
   const [cartSubtotal, setCartSubtotal] = useState(0);
   const [cartItemCount, setCartItemCount] = useState(0);
   const [cartLoading, setCartLoading] = useState(false);
@@ -101,7 +101,7 @@ export const CartProvider = ({ children }) => {
   // ── Apply guest cart to state ────────────────────────────────────────────
   const applyGuestCart = useCallback((items) => {
     const subtotal = items.reduce((s, i) => s + i.price * i.quantity, 0);
-    const count    = items.reduce((s, i) => s + i.quantity, 0);
+    const count = items.reduce((s, i) => s + i.quantity, 0);
     setCartItems(items);
     setCartSubtotal(subtotal);
     setCartItemCount(count);
@@ -128,7 +128,11 @@ export const CartProvider = ({ children }) => {
       const productId = item.product?.id || item.product?._id || item.productId;
       if (!productId) continue;
       try {
-        await cartService.addToCart(productId, item.quantity, item.selectedColor, item.selectedSize);
+        await cartService.addToCart(
+          productId,
+          item.quantity,
+          item.sku
+        );
       } catch {
         // merge failure for this item — silently skip
       }
@@ -162,7 +166,11 @@ export const CartProvider = ({ children }) => {
   // ─────────────────────────────────────────────────────────────────────────
 
   // ── Add to cart ──────────────────────────────────────────────────────────
-  const addToCart = useCallback(async (product, quantity = 1, selectedColor = null, selectedSize = null) => {
+  const addToCart = useCallback(async (
+    product,
+    quantity = 1,
+    sku = null
+  ) => {
     const productId = product?.id || product?._id;
     if (!productId) return;
 
@@ -170,7 +178,11 @@ export const CartProvider = ({ children }) => {
       // Optimistic: snapshot current state for rollback
       const snapshot = { items: cartItems, subtotal: cartSubtotal, itemCount: cartItemCount };
       try {
-        const updatedCart = await cartService.addToCart(productId, quantity, selectedColor, selectedSize);
+        const updatedCart = await cartService.addToCart(
+          productId,
+          quantity,
+          sku
+        );
         applyBackendCart(updatedCart);
         showToast(`Added "${product.name}" to your cart`);
       } catch (err) {
@@ -185,8 +197,7 @@ export const CartProvider = ({ children }) => {
       const guestItems = loadGuestCart();
       const existing = guestItems.find(i =>
         (i.product?.id || i.product?._id || i.productId) === productId &&
-        (i.selectedColor || null) === (selectedColor || null) &&
-        (i.selectedSize || null) === (selectedSize || null)
+        (i.sku || null) === (sku || null)
       );
       if (existing) {
         existing.quantity += quantity;
@@ -197,8 +208,7 @@ export const CartProvider = ({ children }) => {
           product: { ...product },
           quantity,
           price: product.price ?? 0,
-          selectedColor,
-          selectedSize,
+          sku,
         });
       }
       saveGuestCart(guestItems);

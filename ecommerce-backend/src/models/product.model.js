@@ -26,11 +26,24 @@ const ProductImageSchema = new Schema(
   }
 );
 
+const SkuSchema = new Schema(
+  {
+    sku: { type: String, trim: true, uppercase: true },
+    stock: { type: Number, min: 0, default: 0 },
+    price: { type: Number, min: 0, required: true },
+    compareAtPrice: { type: Number, min: 0 },
+    costPrice: { type: Number, min: 0 },
+    primaryValue: { type: String, trim: true },
+    subValue: { type: String, trim: true },
+    images: [ProductImageSchema],
+  }
+);
+
 const ProductSchema = new Schema(
   {
     sku: {
       type: String,
-      required: true,
+      required: function() { return !this.hasVariants; },
       trim: true,
       uppercase: true,
       maxlength: 100,
@@ -78,7 +91,7 @@ const ProductSchema = new Schema(
     },
     price: {
       type: Number,
-      required: true,
+      required: function() { return !this.hasVariants; },
       min: 0,
     },
     compareAtPrice: {
@@ -98,8 +111,8 @@ const ProductSchema = new Schema(
     },
     stock: {
       type: Number,
-      required: true,
-      default: 0,
+      required: function() { return !this.hasVariants; },
+      default: function() { return this.hasVariants ? undefined : 0; },
       min: 0,
     },
     reorderLevel: {
@@ -138,20 +151,63 @@ const ProductSchema = new Schema(
         maxlength: 50,
       },
     ],
-    attributes: [
+    attributes: {
+      type: [
+        {
+          attribute: {
+            type: Schema.Types.ObjectId,
+            ref: 'Attribute',
+            required: true,
+          },
+          value: {
+            type: String,
+            trim: true,
+          },
+        },
+      ],
+      validate: {
+        validator: function (attrs) {
+          if (!attrs) return true;
+          if (attrs.length > 10) return false;
+          // Check for duplicates
+          const seen = new Set();
+          for (const attr of attrs) {
+            if (!attr.attribute) continue;
+            const attrId = attr.attribute.toString();
+            if (seen.has(attrId)) return false;
+            seen.add(attrId);
+          }
+          return true;
+        },
+        message: 'A product can have a maximum of 10 unique attributes.',
+      },
+    },
+    hasVariants: {
+      type: Boolean,
+      default: false,
+    },
+    variantConfig: {
+      primaryAttribute: { type: Schema.Types.ObjectId, ref: 'Attribute' },
+      subAttribute: { type: Schema.Types.ObjectId, ref: 'Attribute' },
+    },
+    variants: [
       {
-        key: {
-          type: String,
-          trim: true,
-          maxlength: 100,
-        },
-        value: {
-          type: String,
-          trim: true,
-          maxlength: 300,
-        },
+        primaryValue: { type: String, required: true },
+        images: [ProductImageSchema],
+        subVariants: [
+          {
+            subValue: { type: String, required: true },
+            sku: { type: String, trim: true, uppercase: true },
+            price: { type: Number, min: 0 },
+            stock: { type: Number, min: 0 },
+          },
+        ],
+        sku: { type: String, trim: true, uppercase: true },
+        price: { type: Number, min: 0 },
+        stock: { type: Number, min: 0 },
       },
     ],
+    skus: [SkuSchema],
     isPublished: {
       type: Boolean,
       default: false,
@@ -190,7 +246,7 @@ const ProductSchema = new Schema(
   }
 );
 
-ProductSchema.index({ sku: 1 }, { unique: true });
+ProductSchema.index({ sku: 1 }, { unique: true, sparse: true });
 ProductSchema.index({ slug: 1 }, { unique: true });
 ProductSchema.index({ category: 1, subcategory: 1 });
 ProductSchema.index({ name: 'text', description: 'text', tags: 'text' });

@@ -120,10 +120,23 @@ export const EditProduct = () => {
         onSubmitSuccess={fetchProductAndMetadata} 
       />
 
-      <ImageManager 
-        product={product} 
-        onUpdate={fetchProductAndMetadata}
-      />
+      {product.hasVariants ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', marginTop: '2rem' }}>
+          {product.variants?.map((variant) => (
+            <ImageManager 
+              key={variant._id}
+              product={product} 
+              variant={variant}
+              onUpdate={fetchProductAndMetadata}
+            />
+          ))}
+        </div>
+      ) : (
+        <ImageManager 
+          product={product} 
+          onUpdate={fetchProductAndMetadata}
+        />
+      )}
 
       <ConfirmModal
         isOpen={isDeleteModalOpen}

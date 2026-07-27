@@ -16,10 +16,10 @@ export const Product = () => {
   const { id } = useParams();
   const [allProducts, setAllProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  
+
   // Local presentation state
-  const [selectedColor, setSelectedColor] = useState('');
-  const [selectedSize, setSelectedSize] = useState('');
+  const [selectedPrimary, setSelectedPrimary] = useState(null);
+  const [selectedSub, setSelectedSub] = useState(null);
   const [quantity, setQuantity] = useState(1);
 
   useEffect(() => {
@@ -42,9 +42,31 @@ export const Product = () => {
 
   useEffect(() => {
     if (product) {
-      // Preselect first variants if available
-      setSelectedColor(product.availableColors?.[0] || product.colors?.[0] || '');
-      setSelectedSize(product.availableSizes?.[0] || product.sizes?.[0] || '');
+      if (product.hasVariants && product.variants?.length > 0) {
+        const firstPrimary = product.variants[0];
+        setSelectedPrimary(firstPrimary);
+
+        if (firstPrimary.subVariants?.length > 0) {
+          const firstSub = firstPrimary.subVariants[0];
+
+          const skuObj = product.skus?.find(
+            s =>
+              s.primaryValue === firstPrimary.primaryValue &&
+              s.subValue === firstSub.subValue
+          );
+
+          setSelectedSub(skuObj || null);
+        } else {
+          const skuObj = product.skus?.find(
+            s => s.primaryValue === firstPrimary.primaryValue
+          );
+
+          setSelectedSub(skuObj || null);
+        }
+      } else {
+        setSelectedPrimary(null);
+        setSelectedSub(null);
+      }
       setQuantity(1);
     }
   }, [product]);
@@ -69,7 +91,7 @@ export const Product = () => {
     return (
       <Container className={styles.productPage}>
         <div className={styles.emptyWrap}>
-          <EmptyState 
+          <EmptyState
             title="Product Not Found"
             description="The product you are looking for does not exist or has been removed."
             illustration={<PackageOpen size={64} strokeWidth={1} />}
@@ -97,36 +119,47 @@ export const Product = () => {
         <div className={styles.breadcrumbWrap}>
           <Breadcrumb items={breadcrumbItems} />
         </div>
-        
+
         <div className={styles.mainLayout}>
           <div className={styles.galleryColumn}>
-            <ProductGallery images={product.images || (product.image ? [product.image] : [])} />
-          </div>
-          
-          <div className={styles.infoColumn}>
-            <ProductInfo product={product} />
-            
-            <VariantSelector 
-              availableColors={product.availableColors || product.colors}
-              availableSizes={product.availableSizes || product.sizes}
-              selectedColor={selectedColor}
-              setSelectedColor={setSelectedColor}
-              selectedSize={selectedSize}
-              setSelectedSize={setSelectedSize}
+            <ProductGallery
+              images={
+                selectedSub?.images?.length > 0
+                  ? selectedSub.images
+                  : selectedPrimary?.images?.length > 0
+                    ? selectedPrimary.images
+                    : (product.images || (product.image ? [product.image] : []))
+              }
             />
-            
-            <ProductActions 
+          </div>
+
+          <div className={styles.infoColumn}>
+            <ProductInfo
               product={product}
-              selectedColor={selectedColor}
-              selectedSize={selectedSize}
+              selectedPrimary={selectedPrimary}
+              selectedSub={selectedSub}
+            />
+
+            <VariantSelector
+              product={product}
+              selectedPrimary={selectedPrimary}
+              setSelectedPrimary={setSelectedPrimary}
+              selectedSub={selectedSub}
+              setSelectedSub={setSelectedSub}
+            />
+
+            <ProductActions
+              product={product}
+              selectedPrimary={selectedPrimary}
+              selectedSub={selectedSub}
               quantity={quantity}
               setQuantity={setQuantity}
             />
           </div>
         </div>
 
-        <ProductTabs product={product} />
-        
+        <ProductTabs product={product} selectedPrimary={selectedPrimary} selectedSub={selectedSub} />
+
         <RelatedProducts products={relatedProducts} />
       </Container>
     </main>

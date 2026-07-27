@@ -7,7 +7,7 @@ const isValidObjectId = (id) => mongoose.Types.ObjectId.isValid(id);
 
 const CART_POPULATE_CONFIG = {
   path: 'items.product',
-  select: 'name price stock isPublished slug images isDeleted'
+  select: 'name slug images skus isPublished isDeleted'
 };
 
 const recalculateCart = (cart) => {
@@ -34,6 +34,14 @@ const cleanAndPopulateCart = async (cart) => {
       itemsRemoved++;
       return false;
     }
+
+    const sku = product?.skus?.find(s => s.sku === item.sku);
+
+    if (!sku) {
+      itemsRemoved++;
+      return false;
+    }
+
     return true;
   });
 
@@ -66,7 +74,7 @@ const getCart = async (req, res, next) => {
 
 const addToCart = async (req, res, next) => {
   try {
-    const { product: productId, quantity, selectedColor, selectedSize } = req.body;
+    const { product: productId, quantity, sku } = req.body;
     const qty = Number(quantity) || 1;
 
     if (!productId || !isValidObjectId(productId)) {
@@ -82,35 +90,45 @@ const addToCart = async (req, res, next) => {
       return res.status(400).json({ message: 'Product is not available for purchase' });
     }
 
-    if (product.stock < 1) {
+    // Resolve available stock from the matching SKU, falling back to product.stock
+    const targetSkuAdd =
+      product.skus?.find(s => s.sku === sku);
+
+    if (!targetSkuAdd) {
+      return res.status(400).json({
+        message: 'Invalid SKU',
+      });
+    }
+
+    const availableStockAdd = targetSkuAdd.stock;
+
+    if (availableStockAdd < 1) {
       return res.status(400).json({ message: 'Product is out of stock' });
     }
 
     const cart = await Cart.findOne({ user: req.user._id }) || new Cart({ user: req.user._id });
 
     // Find existing item with the exact same variants
-    const existingItem = cart.items.find((item) => {
-      return item.product.toString() === productId && 
-             (item.selectedColor || null) === (selectedColor || null) && 
-             (item.selectedSize || null) === (selectedSize || null);
-    });
+    const existingItem = cart.items.find(item =>
+      item.product.toString() === productId &&
+      item.sku === sku
+    );
 
     const requestedQuantity = existingItem ? existingItem.quantity + qty : qty;
 
-    if (requestedQuantity > product.stock) {
+    if (requestedQuantity > availableStockAdd) {
       return res.status(400).json({ message: 'Quantity exceeds available stock' });
     }
 
     if (existingItem) {
       existingItem.quantity = requestedQuantity;
-      existingItem.priceSnapshot = product.price;
+      existingItem.priceSnapshot = targetSkuAdd.price;
     } else {
       cart.items.push({
         product: product._id,
+        sku,
         quantity: qty,
-        priceSnapshot: product.price,
-        selectedColor: selectedColor || null,
-        selectedSize: selectedSize || null,
+        priceSnapshot: targetSkuAdd.price,
       });
     }
 
@@ -152,12 +170,25 @@ const updateCartItem = async (req, res, next) => {
       return res.status(400).json({ message: 'Product is no longer available' });
     }
 
-    if (qty > product.stock) {
+    // Resolve available stock from the matching SKU, falling back to product.stock
+    const targetSkuUpdate = product.skus?.find(
+      s => s.sku === item.sku
+    );
+
+    if (!targetSkuUpdate) {
+      return res.status(400).json({
+        message: 'Product SKU is no longer available',
+      });
+    }
+
+    const availableStockUpdate = targetSkuUpdate.stock;
+
+    if (qty > availableStockUpdate) {
       return res.status(400).json({ message: 'Quantity exceeds available stock' });
     }
 
     item.quantity = qty;
-    item.priceSnapshot = product.price;
+    item.priceSnapshot = targetSkuUpdate.price;
 
     recalculateCart(cart);
     const result = await cleanAndPopulateCart(cart);

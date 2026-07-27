@@ -8,7 +8,7 @@ const AppError = require('../utils/AppError');
 exports.getPaymentConfig = async (req, res, next) => {
   try {
     const settings = await PaymentService.getSettings();
-    
+
     // Only return public data
     const publicConfig = {
       enabledMethods: settings.enabledMethods,
@@ -32,7 +32,7 @@ exports.getPaymentConfig = async (req, res, next) => {
 exports.createSession = async (req, res, next) => {
   try {
     const { orderId, provider } = req.body;
-    
+
     const order = await Order.findOne({ _id: orderId, 'customer.userId': req.user._id });
     if (!order) {
       return res.status(404).json({ message: 'Order not found' });
@@ -58,7 +58,7 @@ exports.createSession = async (req, res, next) => {
 exports.verifyPayment = async (req, res, next) => {
   try {
     const { verificationData, provider, orderId } = req.body;
-    
+
     const order = await Order.findOne({ _id: orderId, 'customer.userId': req.user._id });
     if (!order) {
       return res.status(404).json({ message: 'Order not found' });
@@ -74,12 +74,12 @@ exports.verifyPayment = async (req, res, next) => {
         order.payment.paymentStatus = 'Paid';
       }
       order.status = 'Confirmed';
-      
+
       // Store gateway payment ID if available
       if (verificationData?.razorpay_payment_id) order.payment.gatewayPaymentId = verificationData.razorpay_payment_id;
       if (verificationData?.razorpay_order_id) order.payment.gatewayOrderId = verificationData.razorpay_order_id;
       if (verificationData?.razorpay_signature) order.payment.gatewaySignature = verificationData.razorpay_signature;
-      
+
       await order.save();
 
       // Trigger Delivery System if configured
@@ -87,11 +87,11 @@ exports.verifyPayment = async (req, res, next) => {
         const DeliverySettings = require('../models/deliverySettings.model');
         const DeliveryService = require('../services/delivery/DeliveryService');
         const settings = await DeliverySettings.findOne();
-        
-        if (settings && 
-           (settings.shipmentTrigger === 'after_order_confirmation' || 
+
+        if (settings &&
+          (settings.shipmentTrigger === 'after_order_confirmation' ||
             (settings.shipmentTrigger === 'after_payment_verification' && order.payment.paymentStatus === 'Paid'))) {
-          
+
           await DeliveryService.createShipment(order._id);
         }
       } catch (deliveryError) {
@@ -99,14 +99,7 @@ exports.verifyPayment = async (req, res, next) => {
         // Do not fail the payment verification if delivery booking fails
       }
 
-      // Deduct inventory
-      for (const item of order.items) {
-        const product = await Product.findById(item.productId);
-        if (product) {
-          product.stock -= item.quantity;
-          await product.save();
-        }
-      }
+      // Inventory already reserved during order creation. No additional stock deduction here.
 
       // Clear Cart
       const cart = await Cart.findOne({ user: req.user._id });
@@ -138,10 +131,10 @@ exports.handleWebhook = async (req, res, next) => {
   try {
     const { provider } = req.params;
     const signature = req.headers['x-razorpay-signature'] || req.headers['stripe-signature'];
-    
+
     // Pass the raw body if needed, or req.body depending on provider implementation
     const event = await PaymentService.handleWebhook(req.body, signature, provider);
-    
+
     // Find order by native order id (passed via notes)
     if (event.orderId) {
       const order = await Order.findById(event.orderId);
@@ -163,25 +156,19 @@ exports.handleWebhook = async (req, res, next) => {
             const DeliverySettings = require('../models/deliverySettings.model');
             const DeliveryService = require('../services/delivery/DeliveryService');
             const settings = await DeliverySettings.findOne();
-            
-            if (settings && 
-               (settings.shipmentTrigger === 'after_order_confirmation' || 
+
+            if (settings &&
+              (settings.shipmentTrigger === 'after_order_confirmation' ||
                 (settings.shipmentTrigger === 'after_payment_verification' && order.payment.paymentStatus === 'Paid'))) {
-              
+
               await DeliveryService.createShipment(order._id);
             }
           } catch (deliveryError) {
             console.error('[Delivery Trigger Webhook] Failed to automatically create shipment:', deliveryError);
           }
 
-          // Deduct inventory
-          for (const item of order.items) {
-            const product = await Product.findById(item.productId);
-            if (product) {
-              product.stock -= item.quantity;
-              await product.save();
-            }
-          }
+          // Inventory already reserved during order creation.
+          // No inventory changes required on successful payment.
 
           // Optionally clear cart for this user
           const cart = await Cart.findOne({ user: order.customer.userId });
@@ -197,7 +184,7 @@ exports.handleWebhook = async (req, res, next) => {
         }
       }
     }
-    
+
     return res.status(200).json({ success: true, event });
   } catch (error) {
     console.error('Webhook Error:', error);

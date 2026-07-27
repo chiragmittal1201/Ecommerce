@@ -88,30 +88,17 @@
 .specValue {
   color: var(--color-text-secondary);
 }
-
-.reviewsPlaceholder {
+.emptyReviews {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-4);
-}
-
-.reviewItem {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-2);
-  padding-top: var(--spacing-4);
-  border-top: 1px solid var(--color-border);
-}
-
-.reviewHeader {
-  display: flex;
   align-items: center;
-  gap: var(--spacing-3);
-}
-
-.reviewStars {
-  color: var(--color-warning); /* Gold/yellow for stars usually */
-  letter-spacing: 2px;
+  justify-content: center;
+  padding: var(--spacing-8) 0;
+  gap: var(--spacing-2);
+  text-align: center;
+  background-color: var(--color-background-secondary);
+  border-radius: var(--radius-md);
+  margin-top: var(--spacing-4);
 }
 
 @media (max-width: 640px) {

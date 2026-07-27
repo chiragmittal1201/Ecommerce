@@ -18,13 +18,15 @@ class CartService {
     return unwrapCart(response);
   }
 
-  async addToCart(productId, quantity = 1, selectedColor = null, selectedSize = null) {
-    // POST /api/cart/add — backend reads req.body.product (NOT productId), plus variants
-    const response = await api.post('/cart/add', { 
-      product: productId, 
-      quantity, 
-      selectedColor, 
-      selectedSize 
+  async addToCart(
+    productId,
+    quantity = 1,
+    sku = null
+  ) {
+    const response = await api.post('/cart/add', {
+      product: productId,
+      quantity,
+      sku
     });
     return unwrapCart(response);
   }

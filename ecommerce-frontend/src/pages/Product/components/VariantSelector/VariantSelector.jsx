@@ -1,61 +1,80 @@
 import React from 'react';
 import styles from './VariantSelector.module.scss';
 
-export const VariantSelector = ({ 
-  availableColors = [], 
-  availableSizes = [], 
-  selectedColor, 
-  setSelectedColor, 
-  selectedSize, 
-  setSelectedSize 
+export const VariantSelector = ({
+  product,
+  selectedPrimary,
+  setSelectedPrimary,
+  selectedSub,
+  setSelectedSub
 }) => {
-  const cssColorMap = {
-    'Black': '#000000',
-    'White': '#FFFFFF',
-    'Brown': '#8B4513',
-    'Grey': '#808080',
-    'Blue': '#0000FF',
-    'Green': '#008000'
-  };
+  if (!product?.hasVariants || !product?.variants?.length) return null;
 
   return (
     <div className={styles.variants}>
-      {availableColors.length > 0 && (
-        <div className={styles.variantGroup}>
-          <div className={styles.header}>
-            <span className="body-sm font-medium">Color:</span>
-            <span className="body-sm color-text-secondary">{selectedColor}</span>
-          </div>
-          <div className={styles.options}>
-            {availableColors.map(color => (
-              <button
-                key={color}
-                className={`${styles.colorBtn} ${selectedColor === color ? styles.active : ''}`}
-                style={{ backgroundColor: cssColorMap[color] || color }}
-                onClick={() => setSelectedColor(color)}
-                aria-label={`Select color ${color}`}
-                title={color}
-              />
-            ))}
-          </div>
+      <div className={styles.variantGroup}>
+        <div className={styles.header}>
+          <span className="body-sm font-medium">Variant:</span>
+          <span className="body-sm color-text-secondary">{selectedPrimary?.primaryValue}</span>
         </div>
-      )}
+        <div className={styles.options}>
+          {product.variants.map(variant => (
+            <button
+              key={variant._id || variant.primaryValue}
+              className={`${styles.sizeBtn} ${(selectedPrimary?._id || selectedPrimary?.primaryValue) === (variant._id || variant.primaryValue) ? styles.active : ''}`}
+              onClick={() => {
+                setSelectedPrimary(variant);
 
-      {availableSizes.length > 0 && (
+                if (variant.subVariants?.length > 0) {
+                  const firstSub = variant.subVariants[0];
+
+                  const skuObj = product.skus?.find(
+                    s =>
+                      s.primaryValue === variant.primaryValue &&
+                      s.subValue === firstSub.subValue
+                  );
+
+                  setSelectedSub(skuObj || null);
+                } else {
+                  const skuObj = product.skus?.find(
+                    s => s.primaryValue === variant.primaryValue
+                  );
+
+                  setSelectedSub(skuObj || null);
+                }
+              }}
+            >
+              {variant.primaryValue}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {selectedPrimary?.subVariants?.length > 0 && (
         <div className={styles.variantGroup}>
           <div className={styles.header}>
-            <span className="body-sm font-medium">Size:</span>
-            <span className="body-sm color-text-secondary">{selectedSize}</span>
+            <span className="body-sm font-medium">Option:</span>
+            <span className="body-sm color-text-secondary">{selectedSub?.subValue}</span>
           </div>
           <div className={styles.options}>
-            {availableSizes.map(size => (
+            {selectedPrimary.subVariants.map(sub => (
               <button
-                key={size}
-                className={`${styles.sizeBtn} ${selectedSize === size ? styles.active : ''}`}
-                onClick={() => setSelectedSize(size)}
-                aria-label={`Select size ${size}`}
+                key={sub._id || sub.subValue}
+                className={`${styles.sizeBtn} ${selectedSub?.subValue === sub.subValue
+                    ? styles.active
+                    : ''
+                  }`}
+                onClick={() => {
+                  const skuObj = product.skus?.find(
+                    s =>
+                      s.primaryValue === selectedPrimary.primaryValue &&
+                      s.subValue === sub.subValue
+                  );
+
+                  setSelectedSub(skuObj || null);
+                }}
               >
-                {size}
+                {sub.subValue}
               </button>
             ))}
           </div>

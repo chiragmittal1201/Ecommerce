@@ -1,36 +1,33 @@
 import React, { useEffect, useState } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, Controller, useFieldArray } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { Input } from '../../ui/Input';
 import { Select } from '../../ui/Select';
 import { Textarea } from '../../ui/Textarea';
 import { Button } from '../../ui/Button';
 import { ConfirmModal } from '../ui/ConfirmModal';
+import { VariantBuilder } from './VariantBuilder';
+import { AttributeModal } from './AttributeModal';
 import styles from './ProductForm.module.scss';
 import { toast } from 'react-toastify';
 import { adminProductService } from '../../../services/adminProductService';
 import { ROUTES } from '../../../constants/routes';
+import { attributeService } from '../../../services/attributeService';
 
-export const ProductForm = ({ 
-  mode = 'create', 
-  initialData = null, 
-  categories = [], 
+export const ProductForm = ({
+  mode = 'create',
+  initialData = null,
+  categories = [],
   subcategories = [],
-  onSubmitSuccess 
+  onSubmitSuccess,
 }) => {
   const navigate = useNavigate();
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
+  const [isAttributeModalOpen, setIsAttributeModalOpen] = useState(false);
+  const [attributesList, setAttributesList] = useState([]);
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
 
-  const {
-    register,
-    handleSubmit,
-    control,
-    watch,
-    setValue,
-    formState: { errors, isDirty, isSubmitting },
-    reset
-  } = useForm({
+  const { register, handleSubmit, control, watch, setValue, formState: { errors, isDirty, isSubmitting }, reset } = useForm({
     defaultValues: {
       name: initialData?.name || '',
       slug: initialData?.slug || '',
@@ -46,17 +43,61 @@ export const ProductForm = ({
       inventoryStatus: initialData?.inventoryStatus || 'in-stock',
       brand: initialData?.brand || '',
       tags: initialData?.tags?.join(', ') || '',
-      // Map attributes -> colors, sizes
-      colors: initialData?.attributes?.find(a => a.key === 'colors')?.value || '',
-      sizes: initialData?.attributes?.find(a => a.key === 'sizes')?.value || '',
-    }
+      hasVariants: initialData?.hasVariants || false,
+
+      attributes: initialData?.attributes?.map(attr => ({
+        attribute: attr.attribute?._id || attr.attribute || '',
+        value: attr.value || '',
+      })) || [],
+
+      variantConfig: initialData?.variantConfig
+        ? {
+          primaryAttribute:
+            initialData.variantConfig.primaryAttribute?._id ||
+            initialData.variantConfig.primaryAttribute ||
+            '',
+
+          subAttribute:
+            initialData.variantConfig.subAttribute?._id ||
+            initialData.variantConfig.subAttribute ||
+            '',
+        }
+        : {
+          primaryAttribute: '',
+          subAttribute: '',
+        },
+
+      variants: initialData?.variants || [],
+    },
   });
 
-  const watchName = watch('name');
-  const watchStock = watch('stock');
-  const watchCategory = watch('category');
+  const {
+    fields: specificationFields,
+    append: appendSpecification,
+    remove: removeSpecification,
+  } = useFieldArray({
+    control,
+    name: 'attributes',
+  });
 
-  // Smart Slug Generation
+  // Load available attributes for VariantBuilder
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const res = await attributeService.getAttributes();
+        setAttributesList(res.attributes || []);
+      } catch (e) {
+        console.error('Failed to load attributes', e);
+      }
+    };
+    load();
+  }, []);
+
+  const watchName = watch('name');
+  const watchCategory = watch('category');
+  const watchHasVariants = watch('hasVariants');
+
+  // Smart slug generation
   useEffect(() => {
     if (mode === 'create' && !slugManuallyEdited && watchName) {
       const generatedSlug = watchName
@@ -67,13 +108,12 @@ export const ProductForm = ({
     }
   }, [watchName, slugManuallyEdited, mode, setValue]);
 
-  // Derived Stock Status
   const derivedStockStatus = React.useMemo(() => {
-    const stockVal = Number(watchStock) || 0;
+    const stockVal = Number(watch('stock')) || 0;
     if (stockVal <= 0) return 'Out of Stock';
     if (stockVal <= 5) return 'Low Stock';
     return 'In Stock';
-  }, [watchStock]);
+  }, [watch('stock')]);
 
   const handleSlugChange = (e) => {
     setSlugManuallyEdited(true);
@@ -82,7 +122,6 @@ export const ProductForm = ({
 
   const onSubmit = async (data) => {
     try {
-      // Format payload
       const payload = {
         ...data,
         price: Number(data.price),
@@ -90,27 +129,18 @@ export const ProductForm = ({
         costPrice: data.costPrice ? Number(data.costPrice) : undefined,
         stock: Number(data.stock) || 0,
         tags: data.tags ? data.tags.split(',').map(t => t.trim()).filter(Boolean) : [],
-        attributes: [
-          { key: 'colors', value: data.colors },
-          { key: 'sizes', value: data.sizes }
-        ].filter(a => a.value),
       };
 
       if (mode === 'create') {
         const product = await adminProductService.createProduct(payload);
         toast.success('Product created successfully!');
-        // Reset dirty state to prevent warning on navigation
         reset(payload);
-        if (onSubmitSuccess) {
-          onSubmitSuccess(product._id);
-        }
+        if (onSubmitSuccess) onSubmitSuccess(product._id);
       } else {
         const product = await adminProductService.updateProduct(initialData._id, payload);
         toast.success('Product updated successfully!');
-        reset(payload); // Reset dirty state
-        if (onSubmitSuccess) {
-          onSubmitSuccess(product._id);
-        }
+        reset(payload);
+        if (onSubmitSuccess) onSubmitSuccess(product._id);
       }
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to save product');
@@ -118,11 +148,8 @@ export const ProductForm = ({
   };
 
   const handleCancel = () => {
-    if (isDirty) {
-      setIsConfirmModalOpen(true);
-    } else {
-      navigate(ROUTES.ADMIN_PRODUCTS);
-    }
+    if (isDirty) setIsConfirmModalOpen(true);
+    else navigate(ROUTES.ADMIN_PRODUCTS);
   };
 
   const confirmDiscard = () => {
@@ -131,7 +158,7 @@ export const ProductForm = ({
   };
 
   const availableSubcategories = subcategories.filter(
-    (sub) => sub.category === watchCategory || sub.category?._id === watchCategory
+    sub => sub.category === watchCategory || sub.category?._id === watchCategory
   );
 
   return (
@@ -149,7 +176,6 @@ export const ProductForm = ({
                   error={errors.name?.message}
                 />
               </div>
-              
               <div className={styles.formGroup}>
                 <Input
                   label="Slug"
@@ -159,7 +185,6 @@ export const ProductForm = ({
                   helperText="Unique identifier used in URLs"
                 />
               </div>
-
               <div className={styles.formGroup}>
                 <Textarea
                   label="Description"
@@ -168,7 +193,6 @@ export const ProductForm = ({
                   rows={6}
                 />
               </div>
-
               <div className={styles.formGroup}>
                 <Textarea
                   label="Short Description"
@@ -179,29 +203,98 @@ export const ProductForm = ({
               </div>
             </div>
 
-            {/* Variants / Attributes (Future ready structure) */}
-            <div className={styles.section}>
-              <h3 className={styles.sectionTitle}>Attributes</h3>
-              <div className={styles.twoCol}>
-                <Input
-                  label="Colors (comma separated)"
-                  {...register('colors')}
-                  placeholder="Red, Blue, Green"
-                />
-                <Input
-                  label="Sizes (comma separated)"
-                  {...register('sizes')}
-                  placeholder="S, M, L, XL"
-                />
-              </div>
+
+            {/* Variant Builder */}
+            {watchHasVariants && (
+              <VariantBuilder
+                control={control}
+                register={register}
+                errors={errors}
+                watch={watch}
+                setValue={setValue}
+                availableAttributes={attributesList}
+              />
+            )}
+          </div>
+
+          <div className={styles.section}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '1rem',
+              }}
+            >
+              <h3 className={styles.sectionTitle}>Specifications</h3>
+
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsAttributeModalOpen(true)}
+              >
+                Add Attribute
+              </Button>
             </div>
+
+            {specificationFields.map((fieldItem, index) => (
+              <div
+                key={fieldItem.id}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr auto',
+                  gap: '1rem',
+                  marginBottom: '1rem',
+                }}
+              >
+                <Controller
+                  control={control}
+                  name={`attributes.${index}.attribute`}
+                  render={({ field }) => (
+                    <Select {...field}>
+                      <option value="">Select Attribute</option>
+
+                      {attributesList.map(attr => (
+                        <option key={attr._id} value={attr._id}>
+                          {attr.name}
+                        </option>
+                      ))}
+                    </Select>
+                  )}
+                />
+
+                <Input
+                  {...register(`attributes.${index}.value`)}
+                  placeholder="Value"
+                />
+
+                <Button
+                  type="button"
+                  variant="danger"
+                  onClick={() => removeSpecification(index)}
+                >
+                  Remove
+                </Button>
+              </div>
+            ))}
+
+            <Button
+              type="button"
+              onClick={() => appendSpecification({
+                attribute: '',
+                value: '',
+              })}
+
+            >
+              + Add Specification
+            </Button>
           </div>
 
           {/* Sidebar */}
           <div className={styles.sideColumn}>
             <div className={styles.section}>
               <h3 className={styles.sectionTitle}>Organization</h3>
-              
+
               <div className={styles.formGroup}>
                 <Input
                   label="SKU"
@@ -217,7 +310,7 @@ export const ProductForm = ({
                   error={errors.category?.message}
                 >
                   <option value="">Select Category</option>
-                  {categories.map((cat) => (
+                  {categories.map(cat => (
                     <option key={cat._id} value={cat._id}>{cat.name}</option>
                   ))}
                 </Select>
@@ -231,12 +324,12 @@ export const ProductForm = ({
                   disabled={!watchCategory}
                 >
                   <option value="">Select Subcategory</option>
-                  {availableSubcategories.map((sub) => (
+                  {availableSubcategories.map(sub => (
                     <option key={sub._id} value={sub._id}>{sub.name}</option>
                   ))}
                 </Select>
               </div>
-              
+
               <div className={styles.formGroup}>
                 <Input
                   label="Brand"
@@ -251,6 +344,14 @@ export const ProductForm = ({
                   {...register('tags')}
                   placeholder="summer, casual, etc."
                 />
+              </div>
+
+              {/* Has Variants toggle */}
+              <div className={styles.formGroup}>
+                <label style={{ display: 'flex', alignItems: 'center' }}>
+                  <input type="checkbox" {...register('hasVariants')} style={{ marginRight: '0.5rem' }} />
+                  Enable Variants
+                </label>
               </div>
             </div>
 
@@ -291,12 +392,10 @@ export const ProductForm = ({
                   min="0"
                   label="Stock"
                   {...register('stock', { min: 0 })}
-                  onKeyDown={(e) => {
-                    if (['-', '+', 'e', 'E', '.'].includes(e.key)) {
-                      e.preventDefault();
-                    }
+                  onKeyDown={e => {
+                    if (['-', '+', 'e', 'E', '.'].includes(e.key)) e.preventDefault();
                   }}
-                  onInput={(e) => {
+                  onInput={e => {
                     if (e.target.value !== '' && Number(e.target.value) < 0) {
                       e.target.value = 0;
                     }
@@ -304,20 +403,14 @@ export const ProductForm = ({
                   error={errors.stock?.message}
                 />
               </div>
-              <p className={styles.stockStatus}>
-                Status: <strong data-status={derivedStockStatus}>{derivedStockStatus}</strong>
-              </p>
+              <p className={styles.stockStatus}>Status: <strong data-status={derivedStockStatus}>{derivedStockStatus}</strong></p>
             </div>
           </div>
         </div>
 
         <div className={styles.formActions}>
-          <Button type="button" variant="outline" onClick={handleCancel}>
-            Cancel
-          </Button>
-          <Button type="submit" isLoading={isSubmitting}>
-            {mode === 'create' ? 'Save and Continue' : 'Save Changes'}
-          </Button>
+          <Button type="button" variant="outline" onClick={handleCancel}>Cancel</Button>
+          <Button type="submit" isLoading={isSubmitting}>{mode === 'create' ? 'Save and Continue' : 'Save Changes'}</Button>
         </div>
       </form>
 
@@ -329,6 +422,16 @@ export const ProductForm = ({
         message="You have unsaved changes. Are you sure you want to leave without saving?"
         confirmText="Discard"
         cancelText="Keep Editing"
+      />
+
+      <AttributeModal
+        isOpen={isAttributeModalOpen}
+        onClose={() => setIsAttributeModalOpen(false)}
+        onSuccess={async () => {
+          const res = await attributeService.getAttributes();
+          setAttributesList(res.attributes || []);
+          setIsAttributeModalOpen(false);
+        }}
       />
     </>
   );

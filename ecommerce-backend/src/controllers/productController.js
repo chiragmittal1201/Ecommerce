@@ -95,7 +95,10 @@ const listProducts = async (req, res, next) => {
       .skip(skip)
       .limit(pageSize)
       .populate('category', 'name slug')
-      .populate('subcategory', 'name slug');
+      .populate('subcategory', 'name slug')
+      .populate('attributes.attribute', 'name')
+      .populate('variantConfig.primaryAttribute', 'name')
+      .populate('variantConfig.subAttribute', 'name');
 
     return res.json({
       success: true,
@@ -121,7 +124,10 @@ const getProductById = async (req, res, next) => {
 
     const product = await Product.findOne({ _id: id, isPublished: true, isDeleted: false })
       .populate('category', 'name slug')
-      .populate('subcategory', 'name slug');
+      .populate('subcategory', 'name slug')
+      .populate('attributes.attribute', 'name')
+      .populate('variantConfig.primaryAttribute', 'name')
+      .populate('variantConfig.subAttribute', 'name');
 
     if (!product) {
       return res.status(404).json({ message: 'Product not found' });

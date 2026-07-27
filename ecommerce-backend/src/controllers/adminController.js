@@ -76,7 +76,7 @@ const getDashboardMetrics = async (req, res, next) => {
 
     const recentOrders = recentOrdersDb.map(o => ({
       id: o._id,
-      customerName: o.customer?.name || o.user?.name || 'Unknown',
+      customerName: o.customer?.name || 'Unknown',
       total: o.pricing?.total || o.subtotal || 0,
       status: o.status,
       createdAt: o.createdAt

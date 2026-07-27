@@ -1,23 +1,30 @@
 const mongoose = require('mongoose');
 const Review = require('../models/review.model');
 const Product = require('../models/product.model');
+const Order = require('../models/order.model');
 const AppError = require('../utils/AppError');
 
 const isValidObjectId = (id) => mongoose.Types.ObjectId.isValid(id);
 
 const calculateProductRating = async (productId) => {
-  const result = await Review.aggregate([
-    { $match: { product: mongoose.Types.ObjectId(productId) } },
-    {
-      $group: {
-        _id: '$product',
-        averageRating: { $avg: '$rating' },
-        totalReviews: { $sum: 1 },
+  try {
+    console.log('[DEBUG] calculateProductRating start for productId:', productId);
+    const result = await Review.aggregate([
+      { $match: { product: new mongoose.Types.ObjectId(productId) } },
+      {
+        $group: {
+          _id: '$product',
+          averageRating: { $avg: '$rating' },
+          totalReviews: { $sum: 1 },
+        },
       },
-    },
-  ]);
-
-  return result[0] || { averageRating: 0, totalReviews: 0 };
+    ]);
+    console.log('[DEBUG] calculateProductRating aggregation result:', result);
+    return result[0] || { averageRating: 0, totalReviews: 0 };
+  } catch (error) {
+    console.error('[DEBUG ERROR] calculateProductRating threw exception:', error);
+    throw error;
+  }
 };
 
 const createReview = async (req, res, next) => {
@@ -41,6 +48,20 @@ const createReview = async (req, res, next) => {
     const existingReview = await Review.findOne({ user: req.user._id, product: productId });
     if (existingReview) {
       return res.status(400).json({ message: 'You have already reviewed this product' });
+    }
+
+    // Verify the user has purchased and received this product
+    const hasPurchased = await Order.findOne({
+      $or: [
+        { 'customer.userId': req.user._id },
+        { user: req.user._id }
+      ],
+      status: 'Delivered',
+      'items.productId': productId
+    });
+
+    if (!hasPurchased) {
+      return res.status(403).json({ message: 'You can only review products from orders that have been delivered to you' });
     }
 
     const review = await Review.create({

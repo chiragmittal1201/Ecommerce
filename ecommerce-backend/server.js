@@ -26,6 +26,7 @@ const adminDeliveryRoutes = require('./src/routes/adminDeliveryRoutes');
 const deliveryRoutes = require('./src/routes/deliveryRoutes');
 const contactRoutes = require('./src/routes/contactRoutes');
 const adminContactRoutes = require('./src/routes/adminContactRoutes');
+const attributeRoutes = require('./src/routes/attributeRoutes');
 const { errorHandler } = require('./src/middlewares/errorHandler');
 
 const app = express();
@@ -64,17 +65,21 @@ app.use('/api/payments', paymentRoutes);
 app.use('/api/admin/delivery', adminDeliveryRoutes);
 app.use('/api/delivery', deliveryRoutes);
 app.use('/api/contact', contactRoutes);
+app.use('/api/attributes', attributeRoutes);
 
 app.get('/api/ping', (req, res) => res.send('pong'));
 
 app.use(errorHandler);
 
+const { runAttributeMigration } = require('./src/utils/migrations');
+
 const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/ecommerce-backend';
 
 mongoose
   .connect(mongoUri)
-  .then(() => {
+  .then(async () => {
     console.log('MongoDB Connected');
+    await runAttributeMigration();
   })
   .catch((err) => {
     console.error('MongoDB Connection Error:', err);
