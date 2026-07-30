@@ -227,6 +227,13 @@ const createOrder = async (req, res, next) => {
     await cart.save({ session });
 
     await session.commitTransaction();
+    const verifyProduct = await Product.findById(verifyProductId);
+
+    const verifySku = verifyProduct.skus.find(
+      s => s.sku === verifySkuCode
+      );
+
+      console.log("AFTER COMMIT:", verifySku.stock);
     session.endSession();
 
     return res.status(201).json({

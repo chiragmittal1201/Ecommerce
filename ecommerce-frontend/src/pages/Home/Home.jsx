@@ -12,19 +12,20 @@ import {
 } from '../../components/home/sections';
 import { productService } from '../../services/productService';
 import { categoryService } from '../../services/categoryService';
-import { 
-  heroSlides, 
-  promoBanner, 
-  brands 
+import {
+  promoBanner,
+  brands
 } from './mockData';
 import styles from './Home.module.scss';
 import { ProductGridSkeleton } from '../../components/product/ProductSkeleton/ProductSkeleton';
 import { Container } from '../../components/ui';
+import { bannerService } from "../../services/bannerService";
 
 export const Home = () => {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [banners, setBanners] = useState([]);
 
   // Fallback images based on slug
   const CATEGORY_IMAGES = {
@@ -39,11 +40,13 @@ export const Home = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [productsData, categoriesData] = await Promise.all([
-          productService.getProducts(),
-          categoryService.getCategories()
-        ]);
+        const [productsData, categoriesData, bannersData] = await Promise.all([
+    productService.getProducts(),
+    categoryService.getCategories(),
+    bannerService.getBanners()
+]);
         setProducts(productsData || []);
+        setBanners(bannersData || []);
         
         // Map category images and derive product counts
         const mappedCategories = (categoriesData?.categories || []).map(cat => {
@@ -83,7 +86,7 @@ export const Home = () => {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.5 }}
     >
-      <HeroCarousel slides={heroSlides} />
+      <HeroCarousel slides={banners} />
       
       {loading ? (
         <div style={{ padding: '4rem 0' }}>

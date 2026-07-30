@@ -16,7 +16,6 @@ export const Image = ({ src, alt, className = '', fallbackSrc, ...props }) => {
   };
 
   const currentSrc = hasError ? fallbackSrc : src;
-
   return (
     <div className={`${styles.imageWrapper} ${className}`}>
       {isLoading && !hasError && (

@@ -6,7 +6,7 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
 const BASE_URL = API_URL.replace(/\/api\/?$/, '');
 
-const getFullImageUrl = (path) => {
+export const getFullImageUrl = (path) => {
   if (!path) return null;
   if (path.startsWith('http')) return path;
   // Ensure path starts with slash

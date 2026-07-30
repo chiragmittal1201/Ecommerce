@@ -21,7 +21,9 @@ export const HeroCarousel = ({ slides, autoPlayInterval = 5000 }) => {
     const interval = setInterval(nextSlide, autoPlayInterval);
     return () => clearInterval(interval);
   }, [nextSlide, autoPlayInterval, isHovered]);
-
+if (!slides || slides.length === 0) {
+    return null;
+}
   return (
     <section 
       className={styles.hero}

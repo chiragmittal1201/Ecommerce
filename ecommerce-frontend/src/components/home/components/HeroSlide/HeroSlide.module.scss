@@ -123,10 +123,10 @@
 }
 
 /* Theme Modifiers */
-.themelight .subtitle { color: var(--color-primary); }
-.themelight .title { color: var(--color-white); }
-.themelight .description { color: rgba(255, 255, 255, 0.95); }
+.themeLight .subtitle { color: var(--color-primary); }
+.themeLight .title { color: var(--color-white); }
+.themeLight .description { color: rgba(255, 255, 255, 0.95); }
 
-.themedark .subtitle { color: var(--color-primary-700); }
-.themedark .title { color: var(--color-text); }
-.themedark .description { color: var(--color-text-secondary); }
+.themeDark .subtitle { color: var(--color-primary-700); }
+.themeDark .title { color: var(--color-text); }
+.themeDark .description { color: var(--color-text-secondary); }

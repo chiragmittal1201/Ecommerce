@@ -28,6 +28,7 @@ const contactRoutes = require('./src/routes/contactRoutes');
 const adminContactRoutes = require('./src/routes/adminContactRoutes');
 const attributeRoutes = require('./src/routes/attributeRoutes');
 const { errorHandler } = require('./src/middlewares/errorHandler');
+const bannerRoutes = require("./src/routes/bannerRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -66,6 +67,7 @@ app.use('/api/admin/delivery', adminDeliveryRoutes);
 app.use('/api/delivery', deliveryRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/attributes', attributeRoutes);
+app.use("/api/banners", bannerRoutes);
 
 app.get('/api/ping', (req, res) => res.send('pong'));
 

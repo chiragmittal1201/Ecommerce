@@ -83,9 +83,26 @@ const router = createBrowserRouter([
             element: <AdminPlaceholder title="Coupons" description="Create and manage discount codes." />
           },
           {
-            path: ROUTES.ADMIN_BANNERS,
-            element: <AdminPlaceholder title="Banners" description="Manage homepage banners and promotions." />
-          },
+    path: ROUTES.ADMIN_BANNERS,
+    async lazy() {
+        const { Banners } = await import("../pages/Admin/Banners/Banners.jsx");
+        return { Component: Banners };
+    }
+},
+          {
+  path: "/admin/banners/new",
+  async lazy() {
+    const { CreateBanner } = await import("../pages/Admin/Banners/CreateBanner.jsx");
+    return { Component: CreateBanner };
+  }
+},
+{
+  path: "/admin/banners/:id/edit",
+  async lazy() {
+    const { EditBanner } = await import("../pages/Admin/Banners/EditBanner.jsx");
+    return { Component: EditBanner };
+  }
+},
           {
             path: ROUTES.ADMIN_CONTACT_MESSAGES,
             async lazy() {
